@@ -9,6 +9,7 @@ import {
 import type { Page } from '@/api/types'
 import { useToast } from '@/components/toast/useToast'
 import { getErrorMessage } from '@/api/errors'
+import { dashboardQueryKey } from '@/features/dashboard/queryKeys'
 import { goalsQueryKey } from '@/features/goals/hooks/useGoals'
 import type { Goal } from '@/features/goals/types'
 import { timerQueryKey } from '@/features/timer/queryKeys'
@@ -35,14 +36,16 @@ export function useTasks(filters: TaskFilters, page: number, enabled = true) {
 }
 
 /**
- * Criar, editar, concluir e excluir mexem nas contagens das metas e podem mexer no cronômetro (concluir
- * fecha a sessão rodando; excluir apaga a tarefa do indicador): as três coisas são recarregadas.
+ * Criar, editar, concluir e excluir mexem nas contagens das metas, nos números de hoje (Início) e podem
+ * mexer no cronômetro (concluir fecha a sessão rodando; excluir apaga a tarefa do indicador): tudo isso
+ * é recarregado.
  */
 function invalidateTasksAndGoals(queryClient: QueryClient) {
   return Promise.all([
     queryClient.invalidateQueries({ queryKey: tasksQueryKey }),
     queryClient.invalidateQueries({ queryKey: goalsQueryKey }),
     queryClient.invalidateQueries({ queryKey: timerQueryKey }),
+    queryClient.invalidateQueries({ queryKey: dashboardQueryKey }),
   ])
 }
 

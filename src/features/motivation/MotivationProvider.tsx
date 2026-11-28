@@ -59,10 +59,17 @@ export function MotivationProvider({ children }: { children: ReactNode }) {
     [toast],
   )
 
+  // Dia completo: um segundo aviso, depois do da tarefa. Desligadas as frases, fica só o aviso simples
+  // da tarefa (regra da seção 5.2).
+  const announceDayComplete = useCallback(() => {
+    if (!isMotivationEnabled()) return
+    toast.success(`🎉 Dia completo! ${pickPhrase('dayComplete')}`)
+  }, [toast])
+
   const close = useCallback(() => setCelebration(null), [])
   const api = useMemo<MotivationApi>(
-    () => ({ celebrateGoal, announceTaskCompleted, announceFocusFinished }),
-    [celebrateGoal, announceTaskCompleted, announceFocusFinished],
+    () => ({ celebrateGoal, announceTaskCompleted, announceFocusFinished, announceDayComplete }),
+    [celebrateGoal, announceTaskCompleted, announceFocusFinished, announceDayComplete],
   )
 
   return (

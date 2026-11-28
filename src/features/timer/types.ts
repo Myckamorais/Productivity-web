@@ -51,5 +51,8 @@ export interface StartTimerRequest {
   durationMinutes: TimerDuration
 }
 
-/** O mínimo de uma tarefa que o cronômetro precisa: nome para mostrar e meta para a comemoração. */
-export type TimerTask = Pick<Task, 'id' | 'title' | 'goalId'>
+/**
+ * O mínimo de uma tarefa que o cronômetro precisa: nome para mostrar, meta para a comemoração e data
+ * planejada para a frase de "dia completo" (opcional: quem não souber a data só perde essa frase).
+ */
+export type TimerTask = Pick<Task, 'id' | 'title' | 'goalId'> & Partial<Pick<Task, 'plannedDate'>>

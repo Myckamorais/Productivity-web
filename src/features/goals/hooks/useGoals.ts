@@ -1,4 +1,6 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
+
+import { dashboardQueryKey } from '@/features/dashboard/queryKeys'
 
 import { createGoal, deleteGoal, fetchGoals, updateGoal } from '../api'
 import type { GoalRequest } from '../types'
@@ -11,13 +13,22 @@ export function useGoals() {
   return useQuery({ queryKey: goalsQueryKey, queryFn: fetchGoals })
 }
 
-/** Escritas: chamam a API e, dando certo, mandam recarregar a lista (mesmo padrão das categorias). */
+/**
+ * Escritas: chamam a API e, dando certo, mandam recarregar a lista (mesmo padrão das categorias) e o
+ * Início, que mostra as metas em andamento.
+ */
+function invalidateGoals(queryClient: QueryClient) {
+  return Promise.all([
+    queryClient.invalidateQueries({ queryKey: goalsQueryKey }),
+    queryClient.invalidateQueries({ queryKey: dashboardQueryKey }),
+  ])
+}
 
 export function useCreateGoal() {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (request: GoalRequest) => createGoal(request),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: goalsQueryKey }),
+    onSuccess: () => invalidateGoals(queryClient),
   })
 }
 
@@ -25,7 +36,7 @@ export function useUpdateGoal() {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: ({ id, request }: { id: number; request: GoalRequest }) => updateGoal(id, request),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: goalsQueryKey }),
+    onSuccess: () => invalidateGoals(queryClient),
   })
 }
 
@@ -33,6 +44,6 @@ export function useDeleteGoal() {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (id: number) => deleteGoal(id),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: goalsQueryKey }),
+    onSuccess: () => invalidateGoals(queryClient),
   })
 }

@@ -66,5 +66,12 @@ export async function fetchRunningTask(): Promise<TimerTask | null> {
     params: { status: 'IN_PROGRESS', page: 0, size: RUNNING_LOOKUP_SIZE },
   })
   const running = data.content.find((task) => task.timerState === 'RUNNING')
-  return running ? { id: running.id, title: running.title, goalId: running.goalId } : null
+  return running
+    ? {
+        id: running.id,
+        title: running.title,
+        goalId: running.goalId,
+        plannedDate: running.plannedDate,
+      }
+    : null
 }

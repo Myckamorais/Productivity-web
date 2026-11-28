@@ -43,9 +43,14 @@ interface TaskItemProps {
   isCompleting: boolean
   onComplete: (task: Task) => void
   onEdit: (task: Task) => void
-  onDelete: (task: Task) => void
+  /** Sem ele, o botão de excluir não aparece (no Início a exclusão fica para a tela de Tarefas). */
+  onDelete?: (task: Task) => void
   /** Abre o painel do cronômetro (iniciar, pausar, retomar, finalizar). */
   onOpenTimer: (task: Task) => void
+  /** Nível do título: h2 na tela de Tarefas; h3 dentro de um cartão que já tem o próprio h2 (Início). */
+  headingLevel?: 'h2' | 'h3'
+  /** false esconde a data planejada (no Início todas são de hoje: repetir a data só polui). */
+  showPlannedDate?: boolean
 }
 
 /**
@@ -62,6 +67,8 @@ export function TaskItem({
   onEdit,
   onDelete,
   onOpenTimer,
+  headingLevel: Heading = 'h2',
+  showPlannedDate = true,
 }: TaskItemProps) {
   const isCompleted = task.status === 'COMPLETED'
   const priority = PRIORITY_STYLE[task.priority]
@@ -89,14 +96,14 @@ export function TaskItem({
       )}
 
       <div className="flex min-w-0 flex-1 flex-col gap-1.5 py-2">
-        <h2
+        <Heading
           className={cn(
             'font-semibold break-words',
             isCompleted ? 'text-muted line-through' : 'text-fg',
           )}
         >
           {task.title}
-        </h2>
+        </Heading>
         <ul className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-muted">
           {category && (
             <li className="flex items-center gap-1.5">
@@ -117,7 +124,7 @@ export function TaskItem({
           {task.status !== 'PENDING' && (
             <li className="font-semibold text-fg">{TASK_STATUS_LABELS[task.status]}</li>
           )}
-          {task.plannedDate && (
+          {showPlannedDate && task.plannedDate && (
             <li className="flex items-center gap-1">
               <CalendarDays className="size-3.5" aria-hidden="true" />
               <span className="sr-only">Data planejada: </span>
@@ -177,12 +184,14 @@ export function TaskItem({
           icon={<Pencil className="size-4" />}
           onClick={() => onEdit(task)}
         />
-        <IconButton
-          label={`Excluir ${task.title}`}
-          icon={<Trash2 className="size-4" />}
-          onClick={() => onDelete(task)}
-          className="hover:text-danger"
-        />
+        {onDelete && (
+          <IconButton
+            label={`Excluir ${task.title}`}
+            icon={<Trash2 className="size-4" />}
+            onClick={() => onDelete(task)}
+            className="hover:text-danger"
+          />
+        )}
       </div>
     </Card>
   )

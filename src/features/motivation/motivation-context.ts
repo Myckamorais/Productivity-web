@@ -14,6 +14,12 @@ export interface MotivationApi {
    * ("✅ Estudar concluída. Foram 45min de foco. Isso é constância!").
    */
   announceFocusFinished: (taskTitle: string, focusSeconds: number) => void
+  /**
+   * A última tarefa planejada para hoje foi concluída: aviso especial
+   * ("🎉 Dia completo! Tudo o que você planejou para hoje está feito."). Com as frases desligadas, não
+   * mostra nada além do aviso simples da tarefa.
+   */
+  announceDayComplete: () => void
 }
 
 export const MotivationContext = createContext<MotivationApi | null>(null)

@@ -15,14 +15,28 @@ const QUICK_CATEGORY_KEY = 'myck-quick-category'
 
 interface QuickAddTaskProps {
   categories: Category[]
+  /**
+   * Data planejada das tarefas criadas aqui ("AAAA-MM-DD"). Na tela de Tarefas fica sem data (padrão
+   * aprovado na F3); no Início, é o "hoje" da API, para a tarefa entrar direto na lista do dia.
+   */
+  plannedDate?: string
+  /** Rótulo do campo de título (no Início: "Nova tarefa para hoje"). */
+  label?: string
+  /** Sem o cartão em volta, para usar dentro de outro cartão (Início). */
+  bare?: boolean
 }
 
 /**
  * Criação rápida (seção 5.1, "menos cliques no que é diário"): título + Enter.
- * Usa a última categoria escolhida aqui (lembrada no navegador) e prioridade média; os demais campos
- * ficam para o formulário completo. Depois de criar, o campo limpa e continua focado para a próxima.
+ * Usa a última categoria escolhida aqui (lembrada no navegador), prioridade média e, se informada, a
+ * data planejada; os demais campos ficam para o formulário completo. Depois de criar, o campo limpa e continua focado para a próxima.
  */
-export function QuickAddTask({ categories }: QuickAddTaskProps) {
+export function QuickAddTask({
+  categories,
+  plannedDate,
+  label = 'Tarefa rápida',
+  bare = false,
+}: QuickAddTaskProps) {
   const toast = useToast()
   const createMutation = useCreateTask()
   const inputRef = useRef<HTMLInputElement>(null)
@@ -56,7 +70,7 @@ export function QuickAddTask({ categories }: QuickAddTaskProps) {
         categoryId: category,
         goalId: null,
         priority: 'MEDIUM',
-        plannedDate: null,
+        plannedDate: plannedDate ?? null,
       },
       {
         onSuccess: () => {
@@ -69,12 +83,12 @@ export function QuickAddTask({ categories }: QuickAddTaskProps) {
     )
   }
 
-  return (
-    <Card className="sm:p-4">
+  const content = (
+    <>
       <form onSubmit={submit} noValidate className="flex flex-col gap-3 md:flex-row md:items-end">
         <div className="flex min-w-0 flex-1 flex-col gap-1.5">
           <label htmlFor={titleId} className="text-sm font-semibold text-fg">
-            Tarefa rápida
+            {label}
           </label>
           <input
             id={titleId}
@@ -129,6 +143,8 @@ export function QuickAddTask({ categories }: QuickAddTaskProps) {
           {error}
         </p>
       )}
-    </Card>
+    </>
   )
+
+  return bare ? <div>{content}</div> : <Card className="sm:p-4">{content}</Card>
 }

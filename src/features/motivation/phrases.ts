@@ -58,7 +58,8 @@ const FOCUS = [
 
 /** Última tarefa planejada do dia concluída (F5). */
 const DAY_COMPLETE = [
-  'Dia completo! Tudo o que você planejou para hoje está feito.',
+  // O aviso já começa com "🎉 Dia completo!": as frases daqui completam, sem repetir essas palavras.
+  'Tudo o que você planejou para hoje está feito.',
   'Missão do dia cumprida. Hora de descansar com a consciência leve.',
   'Planejou e entregou. Que dia!',
   'Lista do dia zerada. Aproveite a sensação.',

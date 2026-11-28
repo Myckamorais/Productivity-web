@@ -10,6 +10,7 @@ import {
 
 import { Button, IconButton } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
+import { ProgressBar } from '@/components/ui/ProgressBar'
 import { cn } from '@/lib/cn'
 import { formatLocalDate } from '@/lib/format'
 
@@ -90,19 +91,11 @@ export function GoalCard({
       )}
 
       <div className="mt-auto flex flex-col gap-1.5 pt-1">
-        <div
-          role="progressbar"
-          aria-label={`Progresso da meta ${goal.title}`}
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-valuenow={goal.progressPercent}
-          className="h-2 overflow-hidden rounded-full bg-surface-muted"
-        >
-          <div
-            className={cn('h-full rounded-full transition-[width] duration-300', style.bar)}
-            style={{ width: `${goal.progressPercent}%` }}
-          />
-        </div>
+        <ProgressBar
+          value={goal.progressPercent}
+          label={`Progresso da meta ${goal.title}`}
+          barClassName={style.bar}
+        />
         <p className="flex justify-between text-xs text-muted tabular-nums">
           <span>
             {goal.totalTasks === 0

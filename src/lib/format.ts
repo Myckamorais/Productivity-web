@@ -48,3 +48,22 @@ export function formatDateTime(value: string, timeZone?: string): string {
     timeZone,
   }).format(date)
 }
+
+const longDateFormatter = new Intl.DateTimeFormat('pt-BR', {
+  weekday: 'long',
+  day: 'numeric',
+  month: 'long',
+  timeZone: 'UTC',
+})
+
+/**
+ * Data sem hora da API ("2026-11-28") por extenso, com o dia da semana: "sábado, 28 de novembro".
+ * Usada no Início para dizer de que dia são os números (o "hoje" que a API calculou no fuso do usuário).
+ * Mesmo cuidado do formatLocalDate: montada e formatada em UTC, para o fuso do navegador não mudar o dia.
+ */
+export function formatLongLocalDate(value: string): string {
+  const match = LOCAL_DATE.exec(value)
+  if (!match) return value
+  const [, year, month, day] = match
+  return longDateFormatter.format(new Date(Date.UTC(Number(year), Number(month) - 1, Number(day))))
+}

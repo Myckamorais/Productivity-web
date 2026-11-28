@@ -1,6 +1,7 @@
 import { http, HttpResponse, type RequestHandler } from 'msw'
 
 import { buildAuthResponse, buildUser } from '../factories/auth'
+import { buildDashboardToday } from '../factories/dashboard'
 
 const api = (path: string) => `${import.meta.env.VITE_API_URL}${path}`
 
@@ -18,5 +19,19 @@ export const handlers: RequestHandler[] = [
   // O indicador global do cronômetro procura a tarefa rodando em toda tela interna (GET /tasks).
   http.get(api('/tasks'), () =>
     HttpResponse.json({ content: [], page: 0, size: 20, totalElements: 0, totalPages: 0 }),
+  ),
+  // O Início é a tela padrão depois do login, e toda conclusão de tarefa com data planejada consulta o
+  // resumo de hoje (frase de "dia completo"). Padrão: um dia sem nada planejado.
+  http.get(api('/dashboard/today'), () =>
+    HttpResponse.json(
+      buildDashboardToday({
+        tasksCompleted: 0,
+        plannedTasks: 0,
+        plannedTasksCompleted: 0,
+        completionPercent: undefined,
+        focusSeconds: 0,
+        focusPercent: 0,
+      }),
+    ),
   ),
 ]

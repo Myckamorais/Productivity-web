@@ -34,7 +34,8 @@ src/
 ├── api/         cliente Axios + interceptors (client.ts), sessão/JWT (session.ts), aviso de API lenta
 │                (slow-requests.ts), ErrorResponse/Page (types.ts), mensagens de erro e 429 (errors.ts)
 ├── features/    <feature>/{api.ts, types.ts, hooks/, components/, pages/}
-├── components/  UI compartilhada (ui/: Button, Field, Modal, ConfirmDialog, Skeleton, EmptyState...; toast/)
+├── components/  UI compartilhada (ui/: Button, Field, Modal, ConfirmDialog, Skeleton, EmptyState,
+│                KpiCard, ProgressBar...; toast/)
 ├── lib/         utilitários (cn, storage)
 ├── styles/      index.css (tema Tailwind: tokens claro/escuro)
 └── test/        setup, MSW (server/handlers), fábricas, renderApp/renderWithProviders
