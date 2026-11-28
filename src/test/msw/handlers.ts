@@ -12,4 +12,7 @@ export const handlers: RequestHandler[] = [
   http.post(api('/auth/login'), () => HttpResponse.json(buildAuthResponse())),
   http.post(api('/auth/register'), () => HttpResponse.json(buildUser(), { status: 201 })),
   http.get(api('/users/me'), () => HttpResponse.json(buildUser())),
+  // Listas vazias por padrão: telas que as buscam (ex.: ao navegar para Metas) abrem no estado vazio.
+  http.get(api('/categories'), () => HttpResponse.json([])),
+  http.get(api('/goals'), () => HttpResponse.json([])),
 ]

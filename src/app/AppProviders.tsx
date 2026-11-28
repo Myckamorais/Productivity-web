@@ -4,6 +4,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { sessionStore } from '@/api/session'
 import { ServerWakeNotice } from '@/components/ServerWakeNotice'
 import { ToastProvider } from '@/components/toast/ToastProvider'
+import { MotivationProvider } from '@/features/motivation/MotivationProvider'
 
 import { createQueryClient } from './queryClient'
 import { ThemeProvider } from './theme/ThemeProvider'
@@ -36,8 +37,10 @@ export function AppProviders({ children, queryClient }: AppProvidersProps) {
     <ThemeProvider>
       <QueryClientProvider client={client}>
         <ToastProvider>
-          {children}
-          <ServerWakeNotice />
+          <MotivationProvider>
+            {children}
+            <ServerWakeNotice />
+          </MotivationProvider>
         </ToastProvider>
       </QueryClientProvider>
     </ThemeProvider>

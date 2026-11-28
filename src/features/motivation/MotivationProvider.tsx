@@ -1,0 +1,55 @@
+import { useCallback, useMemo, useState, type ReactNode } from 'react'
+
+import { useToast } from '@/components/toast/useToast'
+
+import { GoalCelebration } from './components/GoalCelebration'
+import { MotivationContext, type MotivationApi } from './motivation-context'
+import { pickPhrase } from './pickPhrase'
+import { isMotivationEnabled } from './preferences'
+
+interface Celebration {
+  /** Muda a cada comemoração, para a animação recomeçar mesmo se o nome da meta se repetir. */
+  id: number
+  goalTitle: string
+  phrase: string
+}
+
+/**
+ * Serviço global de motivação (como um bean disponível para todas as telas): qualquer feature chama
+ * celebrateGoal() e a comemoração aparece por cima da tela atual, sem bloquear o resto.
+ */
+export function MotivationProvider({ children }: { children: ReactNode }) {
+  const toast = useToast()
+  const [celebration, setCelebration] = useState<Celebration | null>(null)
+
+  const celebrateGoal = useCallback(
+    (goalTitle: string) => {
+      if (!isMotivationEnabled()) {
+        toast.success(`Meta “${goalTitle}” concluída.`)
+        return
+      }
+      setCelebration({ id: Date.now(), goalTitle, phrase: pickPhrase('goal') })
+    },
+    [toast],
+  )
+
+  const close = useCallback(() => setCelebration(null), [])
+  const api = useMemo<MotivationApi>(() => ({ celebrateGoal }), [celebrateGoal])
+
+  return (
+    <MotivationContext value={api}>
+      {children}
+      {/* Região sempre presente: o leitor de tela anuncia a comemoração quando ela aparece. */}
+      <div aria-live="polite">
+        {celebration && (
+          <GoalCelebration
+            key={celebration.id}
+            goalTitle={celebration.goalTitle}
+            phrase={celebration.phrase}
+            onClose={close}
+          />
+        )}
+      </div>
+    </MotivationContext>
+  )
+}
