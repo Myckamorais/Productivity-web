@@ -1,0 +1,29 @@
+import { describe, expect, it } from 'vitest'
+
+import { formatDuration, formatLocalDate } from './format'
+
+describe('formatDuration', () => {
+  it('deve mostrar segundos abaixo de 1 minuto', () => {
+    expect(formatDuration(0)).toBe('0s')
+    expect(formatDuration(30)).toBe('30s')
+  })
+
+  it('deve mostrar só minutos abaixo de 1 hora', () => {
+    expect(formatDuration(45 * 60 + 20)).toBe('45min')
+  })
+
+  it('deve mostrar horas e minutos, e só horas quando é hora cheia', () => {
+    expect(formatDuration(5100)).toBe('1h 25min')
+    expect(formatDuration(7200)).toBe('2h')
+  })
+})
+
+describe('formatLocalDate', () => {
+  it('deve formatar a data sem "voltar um dia" por causa do fuso', () => {
+    expect(formatLocalDate('2026-01-01')).toBe('1 de jan. de 2026')
+  })
+
+  it('deve devolver o texto como veio se não for uma data AAAA-MM-DD', () => {
+    expect(formatLocalDate('amanhã')).toBe('amanhã')
+  })
+})

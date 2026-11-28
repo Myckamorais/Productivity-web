@@ -19,3 +19,16 @@ export function formatLocalDate(value: string): string {
   const [, year, month, day] = match
   return dateFormatter.format(new Date(Date.UTC(Number(year), Number(month) - 1, Number(day))))
 }
+
+/**
+ * Duração vinda da API em segundos (totalSeconds, focusSeconds...) no formato combinado nas
+ * orientações: "1h 25min", "45min", "30s". Com hora cheia mostra só "2h"; abaixo de 1 min, segundos.
+ */
+export function formatDuration(totalSeconds: number): string {
+  const seconds = Math.max(0, Math.floor(totalSeconds))
+  if (seconds < 60) return `${seconds}s`
+  const hours = Math.floor(seconds / 3600)
+  const minutes = Math.floor((seconds % 3600) / 60)
+  if (hours === 0) return `${minutes}min`
+  return minutes === 0 ? `${hours}h` : `${hours}h ${minutes}min`
+}

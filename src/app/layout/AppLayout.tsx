@@ -3,6 +3,8 @@ import { Outlet } from 'react-router'
 
 import { useCurrentUser } from '@/features/auth/hooks/useCurrentUser'
 import { useLogout } from '@/features/auth/hooks/useLogout'
+import { NewTaskFab } from '@/features/tasks/components/NewTaskFab'
+import { TaskFormModal } from '@/features/tasks/components/TaskFormModal'
 import { storage } from '@/lib/storage'
 
 import { usePageTitle } from '../usePageTitle'
@@ -20,6 +22,8 @@ const SIDEBAR_STORAGE_KEY = 'myck-sidebar-collapsed'
  */
 export function AppLayout() {
   const [isMenuOpen, setMenuOpen] = useState(false)
+  // Formulário aberto pelo botão flutuante "Nova tarefa" (atalho global, de qualquer tela).
+  const [isNewTaskOpen, setNewTaskOpen] = useState(false)
   const [collapsed, setCollapsed] = useState(() => storage.get(SIDEBAR_STORAGE_KEY) === 'true')
   const title = usePageTitle()
   const { data: user } = useCurrentUser()
@@ -55,12 +59,18 @@ export function AppLayout() {
         <Sidebar collapsed={collapsed} onToggleCollapsed={toggleCollapsed} />
         <div className="min-w-0 flex-1">
           {title && <PageBand title={title} />}
-          <main id="conteudo" tabIndex={-1} className="mx-auto w-full max-w-7xl p-4 sm:p-6 lg:p-8">
+          <main
+            id="conteudo"
+            tabIndex={-1}
+            className="mx-auto w-full max-w-7xl p-4 pb-24 sm:p-6 sm:pb-28 lg:p-8 lg:pb-28"
+          >
             <Outlet />
           </main>
         </div>
       </div>
       <MobileNavDrawer open={isMenuOpen} onClose={closeMenu} />
+      <NewTaskFab onClick={() => setNewTaskOpen(true)} />
+      {isNewTaskOpen && <TaskFormModal onClose={() => setNewTaskOpen(false)} />}
     </div>
   )
 }

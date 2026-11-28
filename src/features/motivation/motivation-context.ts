@@ -1,12 +1,14 @@
 import { createContext } from 'react'
 
+/**
+ * Serviço de motivação. Todas as funções devem ser chamadas só DEPOIS de a API confirmar a conclusão
+ * (regra da seção 5.2). Com as frases desligadas (preferência do usuário), mostram o aviso simples.
+ */
 export interface MotivationApi {
-  /**
-   * Meta batida: abre a comemoração com o nome da meta e uma frase. Com as frases desligadas
-   * (preferência do usuário), mostra só o aviso simples de sucesso.
-   * Chame apenas DEPOIS de a API confirmar a mudança (regra da seção 5.2).
-   */
+  /** Meta batida: comemoração com o nome da meta e uma frase. */
   celebrateGoal: (goalTitle: string) => void
+  /** Tarefa concluída: aviso de sucesso com uma frase ("✅ Estudar concluída. Um passo de cada vez…"). */
+  announceTaskCompleted: (taskTitle: string) => void
 }
 
 export const MotivationContext = createContext<MotivationApi | null>(null)

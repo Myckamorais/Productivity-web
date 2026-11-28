@@ -33,8 +33,23 @@ export function MotivationProvider({ children }: { children: ReactNode }) {
     [toast],
   )
 
+  // Tarefa concluída: o próprio toast de sucesso leva a frase (e é anunciado pelo leitor de tela).
+  const announceTaskCompleted = useCallback(
+    (taskTitle: string) => {
+      if (!isMotivationEnabled()) {
+        toast.success(`Tarefa “${taskTitle}” concluída.`)
+        return
+      }
+      toast.success(`✅ ${taskTitle} concluída. ${pickPhrase('task')}`)
+    },
+    [toast],
+  )
+
   const close = useCallback(() => setCelebration(null), [])
-  const api = useMemo<MotivationApi>(() => ({ celebrateGoal }), [celebrateGoal])
+  const api = useMemo<MotivationApi>(
+    () => ({ celebrateGoal, announceTaskCompleted }),
+    [celebrateGoal, announceTaskCompleted],
+  )
 
   return (
     <MotivationContext value={api}>
