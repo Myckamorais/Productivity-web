@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <!-- Logo do Myck Productivity: círculo com seta (ciclo/ritmo) + check (tarefa concluída). -->
+  <path d="M44.6 16A22 22 0 1 1 28.2 12.3" stroke="#6366F1" stroke-width="7" stroke-linecap="butt"/>
+  <path d="M35.4 11 26 5.6 28.6 19.1Z" fill="#6366F1"/>
+  <path d="M20.5 33.5 29 42.5 54 14.5" stroke="#373B52" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

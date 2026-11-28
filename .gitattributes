@@ -1,0 +1,7 @@
+# Quebra de linha LF em todo o projeto, inclusive no Windows: o Prettier exige LF, e sem isto o Git
+# converteria para CRLF ao baixar o código e o `npm run check` passaria a falhar
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.ico binary
+*.woff2 binary

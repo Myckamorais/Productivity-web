@@ -1,0 +1,32 @@
+import { render, type RenderResult } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import type { ReactElement } from 'react'
+import { createMemoryRouter, RouterProvider } from 'react-router'
+
+import { AppProviders } from '@/app/AppProviders'
+import { createQueryClient } from '@/app/queryClient'
+import { routes } from '@/app/router'
+
+type UserEventInstance = ReturnType<typeof userEvent.setup>
+
+/**
+ * Monta a aplicação inteira (providers + rotas reais) num roteador em memória, começando na URL
+ * informada. É o "teste de integração" do front: tela, navegação e layout funcionando juntos.
+ */
+export function renderApp(route = '/'): RenderResult & { user: UserEventInstance } {
+  const router = createMemoryRouter(routes, { initialEntries: [route] })
+  const user = userEvent.setup()
+  const result = render(
+    <AppProviders queryClient={createQueryClient()}>
+      <RouterProvider router={router} />
+    </AppProviders>,
+  )
+  return { ...result, user }
+}
+
+/** Monta um componente isolado com os providers globais (tema, cache, avisos). */
+export function renderWithProviders(ui: ReactElement): RenderResult & { user: UserEventInstance } {
+  const user = userEvent.setup()
+  const result = render(<AppProviders queryClient={createQueryClient()}>{ui}</AppProviders>)
+  return { ...result, user }
+}

@@ -1,0 +1,138 @@
+@import 'tailwindcss';
+
+/*
+ * Tema do Myck Productivity (Tailwind CSS v4: a configuração fica no próprio CSS).
+ *
+ * Como funciona o claro/escuro: as cores são variáveis CSS (--app-*) com um valor no :root (claro) e
+ * outro em .dark (escuro). As classes do Tailwind (bg-surface, text-fg...) apontam para essas
+ * variáveis, então o componente escreve a cor UMA vez e o tema troca sozinho. É a mesma ideia de
+ * programar contra uma interface no Java: o componente depende do "papel" da cor, não do valor.
+ */
+
+/* O variant dark: passa a valer quando <html> tem a classe "dark" (escolha do usuário), e não só pela
+   preferência do sistema. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --app-page: #f7f7f8;
+  --app-surface: #ffffff;
+  --app-surface-muted: #f3f4f6;
+  --app-line: #e5e7eb;
+  --app-fg: #333333;
+  --app-muted: #6b7280;
+  /* Índigo da marca (indigo-500): ícones, item ativo, foco, bordas. São elementos não textuais, que
+     pedem contraste ≥ 3:1 (dá 4,5:1 no branco). Para TEXTO colorido (links), use primary-solid. */
+  --app-primary: #6366f1;
+  /* Fundo de botão com texto branco: indigo-600 (6,3:1); hover indigo-700 (7,9:1). */
+  --app-primary-solid: #4f46e5;
+  --app-primary-solid-hover: #4338ca;
+  --app-on-primary: #ffffff;
+  --app-primary-soft: #eef2ff;
+  /* Ícone em círculo escuro: ardósia puxada para o índigo (ícone branco: 11:1). */
+  --app-icon-circle: #373b52;
+  --app-danger: #dc2626;
+  --app-danger-hover: #b91c1c;
+  --app-overlay: rgb(17 24 39 / 0.5);
+}
+
+.dark {
+  --app-page: #121417;
+  --app-surface: #1c1f24;
+  --app-surface-muted: #242830;
+  --app-line: #2c3038;
+  --app-fg: #e6e6e6;
+  --app-muted: #9ca3af;
+  /* indigo-400: 5,5:1 sobre os cartões escuros. */
+  --app-primary: #818cf8;
+  /* No escuro o botão usa o índigo claro com texto escuro (6,2:1); hover indigo-300 (9,3:1). */
+  --app-primary-solid: #818cf8;
+  --app-primary-solid-hover: #a5b4fc;
+  --app-on-primary: #121417;
+  --app-primary-soft: #272a48;
+  --app-icon-circle: #2a2d45;
+  --app-danger: #ef4444;
+  --app-danger-hover: #f87171;
+  --app-overlay: rgb(0 0 0 / 0.6);
+}
+
+@theme inline {
+  /* D7: Nunito (pacote @fontsource, servido pelo próprio site, sem depender do Google em tempo real). */
+  --font-sans: 'Nunito Variable', ui-sans-serif, system-ui, sans-serif;
+
+  --color-page: var(--app-page);
+  --color-surface: var(--app-surface);
+  --color-surface-muted: var(--app-surface-muted);
+  --color-line: var(--app-line);
+  --color-fg: var(--app-fg);
+  --color-muted: var(--app-muted);
+  --color-primary: var(--app-primary);
+  --color-primary-solid: var(--app-primary-solid);
+  --color-primary-solid-hover: var(--app-primary-solid-hover);
+  --color-on-primary: var(--app-on-primary);
+  --color-primary-soft: var(--app-primary-soft);
+  --color-icon-circle: var(--app-icon-circle);
+  --color-danger: var(--app-danger);
+  --color-danger-hover: var(--app-danger-hover);
+  --color-overlay: var(--app-overlay);
+}
+
+@theme {
+  /* Degradê da faixa de título, índigo → violeta (igual nos dois temas). Título branco: 6,3:1 no
+     índigo e 5,7:1 no violeta (o ponto mais claro): passa o AA em todo o degradê. */
+  --color-band-from: #4f46e5;
+  --color-band-to: #7c3aed;
+
+  /* Cores dos indicadores (cartões do Início e relatórios): índigo = marca; verde, âmbar e
+     vermelho são cores de status. */
+  --color-kpi-indigo: #6366f1;
+  --color-kpi-red: #ef4444;
+  --color-kpi-green: #22c55e;
+  --color-kpi-amber: #f59e0b;
+
+  /* Entrada dos avisos (toast) e da gaveta: curtas, como pede a seção 5.1. */
+  --animate-slide-in: slide-in 200ms ease-out;
+  --animate-fade-in: fade-in 150ms ease-out;
+
+  @keyframes slide-in {
+    from {
+      opacity: 0;
+      transform: translateY(0.5rem);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+}
+
+@layer base {
+  body {
+    @apply bg-page font-sans text-fg antialiased;
+  }
+
+  /* Foco visível para quem navega pelo teclado (e só para ele: clique de mouse não mostra o anel). */
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-primary;
+  }
+
+  /* Respeita quem pediu ao sistema para reduzir animações. */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 1ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 1ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
