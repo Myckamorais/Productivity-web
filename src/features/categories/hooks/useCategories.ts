@@ -1,5 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
+import { reportsQueryKey } from '@/features/reports/queryKeys'
+
 import { createCategory, deleteCategory, fetchCategories, updateCategory } from '../api'
 import type { CategoryRequest } from '../types'
 
@@ -28,12 +30,20 @@ export function useCreateCategory() {
   })
 }
 
+/**
+ * Renomear ou recolorir também muda o ranking dos relatórios, que traz nome e cor prontos da API (o
+ * calendário não precisa: ele cruza o categoryId com esta mesma lista).
+ */
 export function useUpdateCategory() {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: ({ id, request }: { id: number; request: CategoryRequest }) =>
       updateCategory(id, request),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: categoriesQueryKey }),
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: categoriesQueryKey }),
+        queryClient.invalidateQueries({ queryKey: reportsQueryKey }),
+      ]),
   })
 }
 

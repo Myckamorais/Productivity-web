@@ -1,7 +1,9 @@
 import { useMutation, useQueryClient, type QueryClient } from '@tanstack/react-query'
 
+import { calendarQueryKey } from '@/features/calendar/queryKeys'
 import { dashboardQueryKey } from '@/features/dashboard/queryKeys'
 import { goalsQueryKey } from '@/features/goals/hooks/useGoals'
+import { reportsQueryKey } from '@/features/reports/queryKeys'
 import { useTaskCompletionFeedback } from '@/features/tasks/hooks/useTaskCompletionFeedback'
 import { cachedGoalProgress, tasksQueryKey } from '@/features/tasks/hooks/useTasks'
 
@@ -42,14 +44,16 @@ function restoreSnapshot(queryClient: QueryClient, taskId: number, snapshot: Sna
 }
 
 /**
- * Depois de qualquer ação: a lista de tarefas (status, tempo), "quem está rodando" e o foco de hoje
- * (Início) mudaram.
+ * Depois de qualquer ação: a lista de tarefas (status, tempo), "quem está rodando", o foco de hoje
+ * (Início), os relatórios (foco do período) e o calendário (estado de cada tarefa) mudaram.
  */
 function refreshAfterAction(queryClient: QueryClient, { withGoals = false } = {}) {
   return Promise.all([
     queryClient.invalidateQueries({ queryKey: tasksQueryKey }),
     queryClient.invalidateQueries({ queryKey: runningTaskQueryKey }),
     queryClient.invalidateQueries({ queryKey: dashboardQueryKey }),
+    queryClient.invalidateQueries({ queryKey: reportsQueryKey }),
+    queryClient.invalidateQueries({ queryKey: calendarQueryKey }),
     withGoals && queryClient.invalidateQueries({ queryKey: goalsQueryKey }),
   ])
 }

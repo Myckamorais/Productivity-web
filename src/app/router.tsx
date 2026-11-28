@@ -8,7 +8,7 @@ import { CalendarPage } from '@/features/calendar/pages/CalendarPage'
 import { CategoriesPage } from '@/features/categories/pages/CategoriesPage'
 import { DashboardPage } from '@/features/dashboard/pages/DashboardPage'
 import { GoalsPage } from '@/features/goals/pages/GoalsPage'
-import { ReportsPage } from '@/features/reports/pages/ReportsPage'
+import { ReportsRoute } from '@/features/reports/pages/ReportsRoute'
 import { SettingsPage } from '@/features/settings/pages/SettingsPage'
 import { TasksPage } from '@/features/tasks/pages/TasksPage'
 
@@ -63,7 +63,8 @@ export const routes: RouteObject[] = [
           { path: 'tarefas', element: <TasksPage />, handle: { title: 'Tarefas' } },
           { path: 'metas', element: <GoalsPage />, handle: { title: 'Metas' } },
           { path: 'calendario', element: <CalendarPage />, handle: { title: 'Calendário' } },
-          { path: 'relatorios', element: <ReportsPage />, handle: { title: 'Relatórios' } },
+          // Relatórios é carregada sob demanda (ver ReportsRoute): os gráficos só baixam quando usados.
+          { path: 'relatorios', element: <ReportsRoute />, handle: { title: 'Relatórios' } },
           { path: 'categorias', element: <CategoriesPage />, handle: { title: 'Categorias' } },
           { path: 'configuracoes', element: <SettingsPage />, handle: { title: 'Configurações' } },
           ...devRoutes,

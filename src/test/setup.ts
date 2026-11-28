@@ -19,6 +19,18 @@ beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))
 // lentidão, não por erro. Só aumenta a espera máxima: um teste que passa continua rápido.
 configure({ asyncUtilTimeout: 3000 })
 
+/**
+ * O jsdom não tem ResizeObserver, que o ResponsiveContainer do Recharts usa para acompanhar a largura
+ * do cartão. Este dublê não mede nada: o gráfico fica no tamanho inicial (initialDimension), o que basta
+ * para os testes, que conferem os dados pela tabela e não pelos pixels.
+ */
+class ResizeObserverStub {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+}
+globalThis.ResizeObserver ??= ResizeObserverStub
+
 beforeEach(() => {
   installMatchMediaMock()
 })

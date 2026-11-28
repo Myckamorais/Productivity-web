@@ -9,9 +9,11 @@ import {
 import type { Page } from '@/api/types'
 import { useToast } from '@/components/toast/useToast'
 import { getErrorMessage } from '@/api/errors'
+import { calendarQueryKey } from '@/features/calendar/queryKeys'
 import { dashboardQueryKey } from '@/features/dashboard/queryKeys'
 import { goalsQueryKey } from '@/features/goals/hooks/useGoals'
 import type { Goal } from '@/features/goals/types'
+import { reportsQueryKey } from '@/features/reports/queryKeys'
 import { timerQueryKey } from '@/features/timer/queryKeys'
 
 import { completeTask, createTask, deleteTask, fetchTasks, updateTask } from '../api'
@@ -37,8 +39,9 @@ export function useTasks(filters: TaskFilters, page: number, enabled = true) {
 
 /**
  * Criar, editar, concluir e excluir mexem nas contagens das metas, nos números de hoje (Início) e podem
- * mexer no cronômetro (concluir fecha a sessão rodando; excluir apaga a tarefa do indicador): tudo isso
- * é recarregado.
+ * mexer no cronômetro (concluir fecha a sessão rodando; excluir apaga a tarefa do indicador), além dos
+ * relatórios (tarefas concluídas, foco) e do calendário (tarefas de cada dia): tudo isso é recarregado.
+ * Só as telas abertas buscam de novo na hora; as outras ficam marcadas como velhas e recarregam ao abrir.
  */
 function invalidateTasksAndGoals(queryClient: QueryClient) {
   return Promise.all([
@@ -46,6 +49,8 @@ function invalidateTasksAndGoals(queryClient: QueryClient) {
     queryClient.invalidateQueries({ queryKey: goalsQueryKey }),
     queryClient.invalidateQueries({ queryKey: timerQueryKey }),
     queryClient.invalidateQueries({ queryKey: dashboardQueryKey }),
+    queryClient.invalidateQueries({ queryKey: reportsQueryKey }),
+    queryClient.invalidateQueries({ queryKey: calendarQueryKey }),
   ])
 }
 

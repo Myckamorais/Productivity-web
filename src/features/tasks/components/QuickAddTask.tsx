@@ -83,9 +83,12 @@ export function QuickAddTask({
     )
   }
 
+  // @container: o layout em linha depende da largura do ESPAÇO do componente (container query), e não
+  // da tela. Em Tarefas e no Início ele ocupa a largura toda e fica em linha; na coluna lateral do
+  // Calendário (estreita mesmo num monitor grande) os campos ficam empilhados, sem transbordar.
   const content = (
-    <>
-      <form onSubmit={submit} noValidate className="flex flex-col gap-3 md:flex-row md:items-end">
+    <div className="@container">
+      <form onSubmit={submit} noValidate className="flex flex-col gap-3 @lg:flex-row @lg:items-end">
         <div className="flex min-w-0 flex-1 flex-col gap-1.5">
           <label htmlFor={titleId} className="text-sm font-semibold text-fg">
             {label}
@@ -107,7 +110,7 @@ export function QuickAddTask({
           />
         </div>
         <div className="flex gap-3">
-          <div className="flex min-w-0 flex-1 flex-col gap-1.5 md:w-48 md:flex-none">
+          <div className="flex min-w-0 flex-1 flex-col gap-1.5 @lg:w-48 @lg:flex-none">
             <label htmlFor={categoryId} className="text-sm font-semibold text-fg">
               Categoria
             </label>
@@ -143,7 +146,7 @@ export function QuickAddTask({
           {error}
         </p>
       )}
-    </>
+    </div>
   )
 
   return bare ? <div>{content}</div> : <Card className="sm:p-4">{content}</Card>
