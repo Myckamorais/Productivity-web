@@ -1,8 +1,15 @@
-import type { RequestHandler } from 'msw'
+import { http, HttpResponse, type RequestHandler } from 'msw'
+
+import { buildAuthResponse, buildUser } from '../factories/auth'
+
+const api = (path: string) => `${import.meta.env.VITE_API_URL}${path}`
 
 /**
- * Respostas padrão da API simulada, válidas em todos os testes. Cada feature acrescenta as suas a
- * partir da F1 (ex.: GET /users/me). Um teste que precisa de outra resposta usa server.use(...) só
- * para ele; o setup desfaz isso ao fim de cada teste.
+ * Respostas padrão da API simulada, válidas em todos os testes ("caminho feliz"). Um teste que precisa
+ * de outra resposta usa server.use(...) só para ele; o setup desfaz isso ao fim de cada teste.
  */
-export const handlers: RequestHandler[] = []
+export const handlers: RequestHandler[] = [
+  http.post(api('/auth/login'), () => HttpResponse.json(buildAuthResponse())),
+  http.post(api('/auth/register'), () => HttpResponse.json(buildUser(), { status: 201 })),
+  http.get(api('/users/me'), () => HttpResponse.json(buildUser())),
+]

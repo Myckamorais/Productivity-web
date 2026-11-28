@@ -61,19 +61,41 @@ function describedBy(id: string, error?: string, hint?: string) {
   }
 }
 
-export type TextFieldProps = FieldBaseProps & ComponentProps<'input'>
+export type TextFieldProps = FieldBaseProps &
+  ComponentProps<'input'> & {
+    /** Botão dentro do campo, à direita (ex.: mostrar/ocultar a senha). */
+    trailing?: ReactNode
+  }
 
-export function TextField({ label, error, hint, id, className, ...rest }: TextFieldProps) {
+export function TextField({
+  label,
+  error,
+  hint,
+  id,
+  className,
+  trailing,
+  ...rest
+}: TextFieldProps) {
   const generatedId = useId()
   const fieldId = id ?? generatedId
+  const input = (
+    <input
+      id={fieldId}
+      className={cn(controlClasses, 'min-h-11', trailing ? 'pr-12' : undefined, className)}
+      {...describedBy(fieldId, error, hint)}
+      {...rest}
+    />
+  )
   return (
     <FieldWrapper id={fieldId} label={label} error={error} hint={hint} required={rest.required}>
-      <input
-        id={fieldId}
-        className={cn(controlClasses, 'min-h-11', className)}
-        {...describedBy(fieldId, error, hint)}
-        {...rest}
-      />
+      {trailing ? (
+        <div className="relative">
+          {input}
+          <div className="absolute inset-y-0 right-0 flex items-center">{trailing}</div>
+        </div>
+      ) : (
+        input
+      )}
     </FieldWrapper>
   )
 }

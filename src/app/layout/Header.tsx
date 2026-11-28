@@ -10,12 +10,13 @@ import { UserMenu } from './UserMenu'
 interface HeaderProps {
   isMenuOpen: boolean
   onOpenMenu: () => void
-  userName: string
+  userName?: string
+  userEmail?: string
   onLogout: () => void
 }
 
 /** Cabeçalho fixo: ☰ (só no celular), logo + nome à esquerda; tema e usuário à direita. */
-export function Header({ isMenuOpen, onOpenMenu, userName, onLogout }: HeaderProps) {
+export function Header({ isMenuOpen, onOpenMenu, userName, userEmail, onLogout }: HeaderProps) {
   return (
     <header className="sticky top-0 z-30 flex h-16 items-center gap-2 border-b border-line bg-surface px-2 sm:px-4">
       <IconButton
@@ -35,7 +36,7 @@ export function Header({ isMenuOpen, onOpenMenu, userName, onLogout }: HeaderPro
       </Link>
       <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-3">
         <ThemeToggle />
-        <UserMenu userName={userName} onLogout={onLogout} />
+        <UserMenu userName={userName} userEmail={userEmail} onLogout={onLogout} />
       </div>
     </header>
   )

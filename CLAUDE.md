@@ -31,7 +31,8 @@ Em desenvolvimento, `/dev/componentes` mostra a vitrine dos componentes de UX (n
 ```
 src/
 ├── app/         rotas (router.tsx), providers, tema, layout (cabeçalho, barra lateral, gaveta, faixa)
-├── api/         cliente Axios (client.ts), ErrorResponse/Page (types.ts), mensagens de erro (errors.ts)
+├── api/         cliente Axios + interceptors (client.ts), sessão/JWT (session.ts), aviso de API lenta
+│                (slow-requests.ts), ErrorResponse/Page (types.ts), mensagens de erro e 429 (errors.ts)
 ├── features/    <feature>/{api.ts, types.ts, hooks/, components/, pages/}
 ├── components/  UI compartilhada (ui/: Button, Field, Modal, ConfirmDialog, Skeleton, EmptyState...; toast/)
 ├── lib/         utilitários (cn, storage)

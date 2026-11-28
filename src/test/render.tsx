@@ -3,17 +3,30 @@ import userEvent from '@testing-library/user-event'
 import type { ReactElement } from 'react'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 
+import { sessionStore } from '@/api/session'
 import { AppProviders } from '@/app/AppProviders'
 import { createQueryClient } from '@/app/queryClient'
 import { routes } from '@/app/router'
 
 type UserEventInstance = ReturnType<typeof userEvent.setup>
 
+/** Token usado pelos testes que começam já logados. */
+export const TEST_ACCESS_TOKEN = 'token-de-teste'
+
+interface RenderAppOptions {
+  /** true (padrão): começa com uma sessão ativa; false: começa deslogado. */
+  authenticated?: boolean
+}
+
 /**
  * Monta a aplicação inteira (providers + rotas reais) num roteador em memória, começando na URL
- * informada. É o "teste de integração" do front: tela, navegação e layout funcionando juntos.
+ * informada. É o "teste de integração" do front: tela, navegação, sessão e layout funcionando juntos.
  */
-export function renderApp(route = '/'): RenderResult & { user: UserEventInstance } {
+export function renderApp(
+  route = '/',
+  { authenticated = true }: RenderAppOptions = {},
+): RenderResult & { user: UserEventInstance; router: ReturnType<typeof createMemoryRouter> } {
+  if (authenticated) sessionStore.start(TEST_ACCESS_TOKEN, 3600)
   const router = createMemoryRouter(routes, { initialEntries: [route] })
   const user = userEvent.setup()
   const result = render(
@@ -21,7 +34,7 @@ export function renderApp(route = '/'): RenderResult & { user: UserEventInstance
       <RouterProvider router={router} />
     </AppProviders>,
   )
-  return { ...result, user }
+  return { ...result, user, router }
 }
 
 /** Monta um componente isolado com os providers globais (tema, cache, avisos). */

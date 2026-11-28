@@ -88,11 +88,13 @@ describe('Layout base', () => {
     expect(screen.queryByRole('dialog', { name: 'Menu' })).not.toBeInTheDocument()
   })
 
-  it('deve abrir o menu do usuário com a opção Sair', async () => {
+  it('deve mostrar no menu do usuário o nome e o e-mail vindos da API, com a opção Sair', async () => {
+    // O GET /users/me padrão do MSW devolve a "Ana Souza" da fábrica buildUser.
     const { user } = renderApp('/')
 
-    await user.click(screen.getByRole('button', { name: /menu do usuário/i }))
+    await user.click(await screen.findByRole('button', { name: 'Menu do usuário Ana Souza' }))
 
+    expect(screen.getByText('ana@exemplo.com')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Sair' })).toBeInTheDocument()
   })
 

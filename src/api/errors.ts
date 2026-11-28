@@ -47,3 +47,25 @@ export function getErrorMessage(error: unknown): string {
 export function getFieldErrors(error: unknown): FieldError[] {
   return getErrorResponse(error)?.fieldErrors ?? []
 }
+
+/** Status HTTP da resposta de erro (undefined quando nem houve resposta). */
+export function getErrorStatus(error: unknown): number | undefined {
+  return isAxiosError(error) ? error.response?.status : undefined
+}
+
+/** Espera usada no 429 quando o header Retry-After não vem (ou vem num formato inesperado). */
+export const DEFAULT_RETRY_AFTER_SECONDS = 60
+
+/**
+ * Segundos a esperar depois de um 429 (tentativas demais no login/cadastro), lidos do header
+ * Retry-After. A API manda em segundos e o libera no CORS (Access-Control-Expose-Headers); sem isso o
+ * navegador esconderia o header do JavaScript.
+ */
+export function getRetryAfterSeconds(error: unknown): number {
+  if (isAxiosError(error)) {
+    const header: unknown = error.response?.headers['retry-after']
+    const seconds = Number(header)
+    if (header !== undefined && Number.isFinite(seconds) && seconds > 0) return Math.ceil(seconds)
+  }
+  return DEFAULT_RETRY_AFTER_SECONDS
+}

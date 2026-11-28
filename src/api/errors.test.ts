@@ -6,9 +6,12 @@ import { apiUrl, server } from '@/test/msw/server'
 
 import { apiClient } from './client'
 import {
+  DEFAULT_RETRY_AFTER_SECONDS,
   GENERIC_ERROR_MESSAGE,
   getErrorMessage,
+  getErrorStatus,
   getFieldErrors,
+  getRetryAfterSeconds,
   NETWORK_ERROR_MESSAGE,
 } from './errors'
 
@@ -85,5 +88,39 @@ describe('Tratamento do erro padrão da API', () => {
     const error = await captureError('/tasks')
 
     expect(getErrorMessage(error)).toBe(GENERIC_ERROR_MESSAGE)
+  })
+})
+
+describe('Tentativas demais (429)', () => {
+  it('deve ler o status e os segundos do header Retry-After', async () => {
+    const body = buildErrorResponse({
+      status: 429,
+      error: 'Too Many Requests',
+      message: 'Muitas tentativas. Tente novamente em 15 minutos.',
+      path: '/auth/login',
+    })
+    server.use(
+      http.get(apiUrl('/auth/login'), () =>
+        HttpResponse.json(body, { status: 429, headers: { 'Retry-After': '900' } }),
+      ),
+    )
+
+    const error = await captureError('/auth/login')
+
+    expect(getErrorStatus(error)).toBe(429)
+    expect(getErrorMessage(error)).toBe('Muitas tentativas. Tente novamente em 15 minutos.')
+    expect(getRetryAfterSeconds(error)).toBe(900)
+  })
+
+  it('deve usar a espera padrão quando o Retry-After não vem', async () => {
+    server.use(
+      http.get(apiUrl('/auth/login'), () =>
+        HttpResponse.json(buildErrorResponse({ status: 429 }), { status: 429 }),
+      ),
+    )
+
+    const error = await captureError('/auth/login')
+
+    expect(getRetryAfterSeconds(error)).toBe(DEFAULT_RETRY_AFTER_SECONDS)
   })
 })
