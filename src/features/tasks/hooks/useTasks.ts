@@ -11,6 +11,7 @@ import { useToast } from '@/components/toast/useToast'
 import { getErrorMessage } from '@/api/errors'
 import { goalsQueryKey } from '@/features/goals/hooks/useGoals'
 import type { Goal } from '@/features/goals/types'
+import { timerQueryKey } from '@/features/timer/queryKeys'
 
 import { completeTask, createTask, deleteTask, fetchTasks, updateTask } from '../api'
 import type { Task, TaskFilters, TaskRequest } from '../types'
@@ -33,11 +34,15 @@ export function useTasks(filters: TaskFilters, page: number, enabled = true) {
   })
 }
 
-/** Criar, editar e excluir mexem nas contagens das metas: as duas listas são recarregadas. */
+/**
+ * Criar, editar, concluir e excluir mexem nas contagens das metas e podem mexer no cronômetro (concluir
+ * fecha a sessão rodando; excluir apaga a tarefa do indicador): as três coisas são recarregadas.
+ */
 function invalidateTasksAndGoals(queryClient: QueryClient) {
   return Promise.all([
     queryClient.invalidateQueries({ queryKey: tasksQueryKey }),
     queryClient.invalidateQueries({ queryKey: goalsQueryKey }),
+    queryClient.invalidateQueries({ queryKey: timerQueryKey }),
   ])
 }
 

@@ -9,6 +9,11 @@ export interface MotivationApi {
   celebrateGoal: (goalTitle: string) => void
   /** Tarefa concluída: aviso de sucesso com uma frase ("✅ Estudar concluída. Um passo de cada vez…"). */
   announceTaskCompleted: (taskTitle: string) => void
+  /**
+   * Tarefa concluída pelo "Finalizar" do cronômetro: a frase traz o tempo investido
+   * ("✅ Estudar concluída. Foram 45min de foco. Isso é constância!").
+   */
+  announceFocusFinished: (taskTitle: string, focusSeconds: number) => void
 }
 
 export const MotivationContext = createContext<MotivationApi | null>(null)

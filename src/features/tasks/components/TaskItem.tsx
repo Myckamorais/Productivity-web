@@ -7,6 +7,7 @@ import {
   Clock,
   Minus,
   Pencil,
+  Play,
   Target,
   Timer,
   Trash2,
@@ -43,6 +44,8 @@ interface TaskItemProps {
   onComplete: (task: Task) => void
   onEdit: (task: Task) => void
   onDelete: (task: Task) => void
+  /** Abre o painel do cronômetro (iniciar, pausar, retomar, finalizar). */
+  onOpenTimer: (task: Task) => void
 }
 
 /**
@@ -58,6 +61,7 @@ export function TaskItem({
   onComplete,
   onEdit,
   onDelete,
+  onOpenTimer,
 }: TaskItemProps) {
   const isCompleted = task.status === 'COMPLETED'
   const priority = PRIORITY_STYLE[task.priority]
@@ -148,6 +152,23 @@ export function TaskItem({
             </li>
           )}
         </ul>
+        {/* Cronometrar direto da lista (seção 5.1): o painel abre já com "Iniciar" em foco. */}
+        {!isCompleted && (
+          <button
+            type="button"
+            onClick={() => onOpenTimer(task)}
+            // O nome acessível começa pelo texto visível (WCAG 2.5.3) e diz de qual tarefa é.
+            aria-label={`${timerActive ? 'Cronômetro' : 'Iniciar cronômetro'} de ${task.title}`}
+            className="-ml-1 inline-flex min-h-11 items-center gap-1.5 self-start rounded-full px-3 text-sm font-semibold text-primary-solid hover:bg-primary-soft"
+          >
+            {timerActive ? (
+              <Timer className="size-4" aria-hidden="true" />
+            ) : (
+              <Play className="size-4" aria-hidden="true" />
+            )}
+            {timerActive ? 'Cronômetro' : 'Iniciar cronômetro'}
+          </button>
+        )}
       </div>
 
       <div className="flex shrink-0">

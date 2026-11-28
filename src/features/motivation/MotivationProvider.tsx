@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useState, type ReactNode } from 'react'
 
 import { useToast } from '@/components/toast/useToast'
+import { formatDuration } from '@/lib/format'
 
 import { GoalCelebration } from './components/GoalCelebration'
 import { MotivationContext, type MotivationApi } from './motivation-context'
@@ -45,10 +46,23 @@ export function MotivationProvider({ children }: { children: ReactNode }) {
     [toast],
   )
 
+  // Finalizar pelo cronômetro: frase de "tempo de foco" com o tempo investido que a API devolveu.
+  const announceFocusFinished = useCallback(
+    (taskTitle: string, focusSeconds: number) => {
+      const time = formatDuration(focusSeconds)
+      if (!isMotivationEnabled()) {
+        toast.success(`Tarefa “${taskTitle}” concluída. Tempo investido: ${time}.`)
+        return
+      }
+      toast.success(`✅ ${taskTitle} concluída. Foram ${time} de foco. ${pickPhrase('focus')}`)
+    },
+    [toast],
+  )
+
   const close = useCallback(() => setCelebration(null), [])
   const api = useMemo<MotivationApi>(
-    () => ({ celebrateGoal, announceTaskCompleted }),
-    [celebrateGoal, announceTaskCompleted],
+    () => ({ celebrateGoal, announceTaskCompleted, announceFocusFinished }),
+    [celebrateGoal, announceTaskCompleted, announceFocusFinished],
   )
 
   return (

@@ -15,4 +15,8 @@ export const handlers: RequestHandler[] = [
   // Listas vazias por padrão: telas que as buscam (ex.: ao navegar para Metas) abrem no estado vazio.
   http.get(api('/categories'), () => HttpResponse.json([])),
   http.get(api('/goals'), () => HttpResponse.json([])),
+  // O indicador global do cronômetro procura a tarefa rodando em toda tela interna (GET /tasks).
+  http.get(api('/tasks'), () =>
+    HttpResponse.json({ content: [], page: 0, size: 20, totalElements: 0, totalPages: 0 }),
+  ),
 ]

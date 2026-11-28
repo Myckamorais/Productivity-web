@@ -16,6 +16,11 @@ export const TEST_ACCESS_TOKEN = 'token-de-teste'
 interface RenderAppOptions {
   /** true (padrão): começa com uma sessão ativa; false: começa deslogado. */
   authenticated?: boolean
+  /**
+   * Em testes com relógio falso (vi.useFakeTimers), passe vi.advanceTimersByTime: o user-event espera
+   * entre as teclas/cliques com setTimeout e, sem isso, ficaria esperando um relógio parado.
+   */
+  advanceTimers?: (ms: number) => unknown
 }
 
 /**
@@ -24,11 +29,11 @@ interface RenderAppOptions {
  */
 export function renderApp(
   route = '/',
-  { authenticated = true }: RenderAppOptions = {},
+  { authenticated = true, advanceTimers }: RenderAppOptions = {},
 ): RenderResult & { user: UserEventInstance; router: ReturnType<typeof createMemoryRouter> } {
   if (authenticated) sessionStore.start(TEST_ACCESS_TOKEN, 3600)
   const router = createMemoryRouter(routes, { initialEntries: [route] })
-  const user = userEvent.setup()
+  const user = userEvent.setup(advanceTimers ? { advanceTimers } : {})
   const result = render(
     <AppProviders queryClient={createQueryClient()}>
       <RouterProvider router={router} />

@@ -32,3 +32,19 @@ export function formatDuration(totalSeconds: number): string {
   if (hours === 0) return `${minutes}min`
   return minutes === 0 ? `${hours}h` : `${hours}h ${minutes}min`
 }
+
+/**
+ * Instante da API (ISO-8601 em UTC, ex.: startedAt) mostrado no fuso do USUÁRIO (o do /users/me), e não
+ * no do navegador: "28 de nov., 14:05". Sem fuso conhecido ainda, usa o do navegador.
+ */
+export function formatDateTime(value: string, timeZone?: string): string {
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return value
+  return new Intl.DateTimeFormat('pt-BR', {
+    day: 'numeric',
+    month: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+    timeZone,
+  }).format(date)
+}

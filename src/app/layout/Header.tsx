@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 
 import { Logo } from '@/components/Logo'
 import { IconButton } from '@/components/ui/Button'
+import { ActiveTimerIndicator } from '@/features/timer/components/ActiveTimerIndicator'
 
 import { ThemeToggle } from './ThemeToggle'
 import { UserMenu } from './UserMenu'
@@ -15,7 +16,10 @@ interface HeaderProps {
   onLogout: () => void
 }
 
-/** Cabeçalho fixo: ☰ (só no celular), logo + nome à esquerda; tema e usuário à direita. */
+/**
+ * Cabeçalho fixo: ☰ (só no celular), logo + nome à esquerda; tema e usuário à direita. Com um
+ * cronômetro em uso, o indicador aparece no meio (no celular ele vira uma barra no rodapé).
+ */
 export function Header({ isMenuOpen, onOpenMenu, userName, userEmail, onLogout }: HeaderProps) {
   return (
     <header className="sticky top-0 z-30 flex h-16 items-center gap-2 border-b border-line bg-surface px-2 sm:px-4">
@@ -34,6 +38,7 @@ export function Header({ isMenuOpen, onOpenMenu, userName, userEmail, onLogout }
           Myck <span className="font-light">Productivity</span>
         </span>
       </Link>
+      <ActiveTimerIndicator />
       <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-3">
         <ThemeToggle />
         <UserMenu userName={userName} userEmail={userEmail} onLogout={onLogout} />

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { formatDuration, formatLocalDate } from './format'
+import { formatDateTime, formatDuration, formatLocalDate } from './format'
 
 describe('formatDuration', () => {
   it('deve mostrar segundos abaixo de 1 minuto', () => {
@@ -25,5 +25,14 @@ describe('formatLocalDate', () => {
 
   it('deve devolver o texto como veio se não for uma data AAAA-MM-DD', () => {
     expect(formatLocalDate('amanhã')).toBe('amanhã')
+  })
+})
+
+describe('formatDateTime', () => {
+  it('deve mostrar o instante no fuso do usuário, não no do navegador', () => {
+    // 17:05 UTC = 14:05 em São Paulo (UTC−3)
+    expect(formatDateTime('2026-11-28T17:05:00Z', 'America/Sao_Paulo')).toMatch(
+      /28 de nov\.?,? 14:05/,
+    )
   })
 })

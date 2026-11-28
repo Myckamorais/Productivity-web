@@ -13,6 +13,7 @@ import { Pagination } from '@/components/ui/Pagination'
 import { LoadingState, Skeleton } from '@/components/ui/Skeleton'
 import { useCategories } from '@/features/categories/hooks/useCategories'
 import { useGoals } from '@/features/goals/hooks/useGoals'
+import { useTimer } from '@/features/timer/useTimer'
 import { cn } from '@/lib/cn'
 import { formatDuration } from '@/lib/format'
 
@@ -33,6 +34,7 @@ type FormState = { mode: 'closed' } | { mode: 'create' } | { mode: 'edit'; task:
  */
 export function TasksPage() {
   const toast = useToast()
+  const { openTimer } = useTimer()
   const categoriesQuery = useCategories()
   const goalsQuery = useGoals()
   const { filters, page, setFilters, setPage } = useTaskSearchParams()
@@ -188,6 +190,7 @@ export function TasksPage() {
                   onComplete={(item) => completeMutation.mutate(item)}
                   onEdit={(item) => setForm({ mode: 'edit', task: item })}
                   onDelete={setToDelete}
+                  onOpenTimer={openTimer}
                 />
               </li>
             ))}
