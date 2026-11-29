@@ -49,6 +49,32 @@ export function formatDateTime(value: string, timeZone?: string): string {
   }).format(date)
 }
 
+/**
+ * Só o DIA de um instante da API, com o ano, no fuso do usuário: "26 de nov. de 2026". Usada onde a
+ * hora não importa (ex.: "Vinculado desde ..."). Mesmo cuidado do formatDateTime com o fuso.
+ */
+export function formatInstantDate(value: string, timeZone?: string): string {
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return value
+  return new Intl.DateTimeFormat('pt-BR', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    timeZone,
+  }).format(date)
+}
+
+/** Só a HORA de um instante da API no fuso do usuário: "14:15" (ex.: até quando o código vale). */
+export function formatInstantTime(value: string, timeZone?: string): string {
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return value
+  return new Intl.DateTimeFormat('pt-BR', {
+    hour: '2-digit',
+    minute: '2-digit',
+    timeZone,
+  }).format(date)
+}
+
 const longDateFormatter = new Intl.DateTimeFormat('pt-BR', {
   weekday: 'long',
   day: 'numeric',

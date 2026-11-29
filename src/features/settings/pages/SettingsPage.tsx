@@ -1,14 +1,23 @@
-import { Settings } from 'lucide-react'
+import { GeneralSettingsCard } from '../components/GeneralSettingsCard'
+import { MotivationCard } from '../components/MotivationCard'
+import { TelegramCard } from '../components/TelegramCard'
 
-import { PagePlaceholder } from '@/components/PagePlaceholder'
-
-// Página provisória da F0: só mostra o que virá aqui. O conteúdo real chega na fase da funcionalidade.
+/**
+ * Tela de Configurações: fuso e meta de foco (PUT /users/me/settings), vínculo com o Telegram e a
+ * preferência de frases de motivação. Cada cartão cuida do próprio carregamento e dos próprios erros,
+ * então um deles falhar não derruba os outros.
+ *
+ * Layout: uma coluna no celular e no tablet; duas no computador (formulário à esquerda, Telegram e
+ * motivação à direita), com os cartões alinhados ao topo para um alto não esticar o outro.
+ */
 export function SettingsPage() {
   return (
-    <PagePlaceholder
-      icon={Settings}
-      title="Suas configurações vão aparecer aqui"
-      description="Fuso horário, meta diária de foco e o vínculo com o bot do Telegram."
-    />
+    <div className="grid gap-4 sm:gap-6 lg:grid-cols-2 lg:items-start">
+      <GeneralSettingsCard />
+      <div className="flex flex-col gap-4 sm:gap-6">
+        <TelegramCard />
+        <MotivationCard />
+      </div>
+    </div>
   )
 }

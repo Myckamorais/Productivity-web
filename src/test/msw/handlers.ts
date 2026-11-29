@@ -16,6 +16,8 @@ export const handlers: RequestHandler[] = [
   // Listas vazias por padrão: telas que as buscam (ex.: ao navegar para Metas) abrem no estado vazio.
   http.get(api('/categories'), () => HttpResponse.json([])),
   http.get(api('/goals'), () => HttpResponse.json([])),
+  // Configurações abre o cartão do Telegram: padrão, conta ainda não vinculada.
+  http.get(api('/telegram/link'), () => HttpResponse.json({ linked: false })),
   // O indicador global do cronômetro procura a tarefa rodando em toda tela interna (GET /tasks).
   http.get(api('/tasks'), () =>
     HttpResponse.json({ content: [], page: 0, size: 20, totalElements: 0, totalPages: 0 }),

@@ -10,19 +10,24 @@ import { getErrorMessage, getFieldErrors } from '@/api/errors'
  * `fields` lista os campos que o formulário tem, para não marcar erro num campo que não existe na tela
  * (a API valida o DTO inteiro; a tela pode não ter todos os campos).
  *
+ * `aliases` cobre o caso em que o campo da tela tem outro nome que o do DTO (ex.: a meta diária é
+ * digitada em "horas" e "minutos", mas a API reclama de `dailyFocusGoalMinutes`): `{ nomeNaApi: campoDaTela }`.
+ *
  * @returns a mensagem geral a mostrar acima do botão, ou null se tudo foi parar nos campos.
  */
 export function applyServerErrors<T extends FieldValues>(
   error: unknown,
   setError: UseFormSetError<T>,
   fields: readonly Path<T>[],
+  aliases: Readonly<Record<string, Path<T>>> = {},
 ): string | null {
   const fieldErrors = getFieldErrors(error)
   let firstField = true
   let unmatched = false
 
   for (const { field, message } of fieldErrors) {
-    const known = fields.find((name) => name === field)
+    const target = aliases[field] ?? field
+    const known = fields.find((name) => name === target)
     if (known) {
       // Foco no 1º campo com erro, para o usuário (e o leitor de tela) ir direto ao problema.
       setError(known, { type: 'server', message }, { shouldFocus: firstField })

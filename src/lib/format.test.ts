@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest'
 
-import { formatDateTime, formatDuration, formatLocalDate, formatLongLocalDate } from './format'
+import {
+  formatDateTime,
+  formatDuration,
+  formatInstantDate,
+  formatInstantTime,
+  formatLocalDate,
+  formatLongLocalDate,
+} from './format'
 
 describe('formatDuration', () => {
   it('deve mostrar segundos abaixo de 1 minuto', () => {
@@ -45,5 +52,24 @@ describe('formatDateTime', () => {
     expect(formatDateTime('2026-11-28T17:05:00Z', 'America/Sao_Paulo')).toMatch(
       /28 de nov\.?,? 14:05/,
     )
+  })
+})
+
+describe('formatInstantDate', () => {
+  it('deve mostrar só o dia, com o ano, no fuso do usuário', () => {
+    // 01:30 UTC de 27/11 ainda é 26/11 à noite em São Paulo (UTC−3)
+    expect(formatInstantDate('2026-11-27T01:30:00Z', 'America/Sao_Paulo')).toBe(
+      '26 de nov. de 2026',
+    )
+  })
+
+  it('deve devolver o texto como veio se não for um instante válido', () => {
+    expect(formatInstantDate('ontem')).toBe('ontem')
+  })
+})
+
+describe('formatInstantTime', () => {
+  it('deve mostrar só a hora no fuso do usuário', () => {
+    expect(formatInstantTime('2026-11-28T17:15:00Z', 'America/Sao_Paulo')).toBe('14:15')
   })
 })
