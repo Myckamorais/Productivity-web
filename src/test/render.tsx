@@ -1,4 +1,4 @@
-import { render, type RenderResult } from '@testing-library/react'
+import { render, type RenderResult, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { ReactElement } from 'react'
 import { createMemoryRouter, RouterProvider } from 'react-router'
@@ -40,6 +40,22 @@ export function renderApp(
     </AppProviders>,
   )
   return { ...result, user, router }
+}
+
+/**
+ * Igual ao renderApp, mas só termina quando o código da tela (carregada sob demanda, ver
+ * app/lazyPages.ts) chegou e o esqueleto "Carregando a tela…" saiu. Use quando o teste consulta a tela
+ * logo de cara com getBy... (ex.: digitar no formulário de login), sem um findBy antes.
+ */
+export async function renderAppReady(
+  route = '/',
+  options: RenderAppOptions = {},
+): Promise<ReturnType<typeof renderApp>> {
+  const result = renderApp(route, options)
+  await waitFor(() => {
+    if (screen.queryByText('Carregando a tela…')) throw new Error('Tela ainda carregando')
+  })
+  return result
 }
 
 /** Monta um componente isolado com os providers globais (tema, cache, avisos). */

@@ -9,7 +9,7 @@ import globals from 'globals'
 import tseslint from 'typescript-eslint'
 
 export default defineConfig([
-  globalIgnores(['dist', 'coverage']),
+  globalIgnores(['dist', 'dist-e2e', 'coverage', 'test-results', 'playwright-report']),
   {
     files: ['**/*.{ts,tsx}'],
     extends: [
@@ -38,6 +38,17 @@ export default defineConfig([
     // Arquivos de teste podem exportar utilitários livremente.
     files: ['src/test/**', '**/*.test.{ts,tsx}'],
     rules: { 'react-refresh/only-export-components': 'off' },
+  },
+  {
+    // Testes ponta a ponta (Playwright) rodam no Node, fora do React: as regras de hooks não se aplicam
+    // (o `use` das fixtures do Playwright não é o hook do React) e a fixture sem dependências exige `{}`.
+    files: ['e2e/**', 'playwright.config.ts'],
+    languageOptions: { globals: globals.node },
+    rules: {
+      'react-hooks/rules-of-hooks': 'off',
+      'react-refresh/only-export-components': 'off',
+      'no-empty-pattern': 'off',
+    },
   },
   // Sempre por último: desliga regras de formatação que brigariam com o Prettier.
   prettier,

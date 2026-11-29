@@ -98,10 +98,27 @@ describe('Layout base', () => {
     expect(screen.getByRole('button', { name: 'Sair' })).toBeInTheDocument()
   })
 
-  it('deve mostrar a página de não encontrada para um endereço inexistente', () => {
+  it('deve mostrar a página de não encontrada com o endereço procurado e atalhos', async () => {
     renderApp('/nao-existe')
 
-    expect(screen.getByRole('heading', { name: 'Não encontramos esta página' })).toBeInTheDocument()
+    expect(
+      await screen.findByRole('heading', { name: 'Não encontramos esta página' }),
+    ).toBeInTheDocument()
+    expect(screen.getByText('/nao-existe')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Voltar ao Início' })).toHaveAttribute('href', '/')
+    const shortcuts = within(screen.getByRole('navigation', { name: 'Atalhos para as telas' }))
+    expect(shortcuts.getAllByRole('link')).toHaveLength(6)
+    expect(shortcuts.getByRole('link', { name: 'Tarefas' })).toHaveAttribute('href', '/tarefas')
+  })
+
+  it('deve levar à tela escolhida pelo atalho da página não encontrada', async () => {
+    const { user } = renderApp('/endereco/antigo')
+    const shortcuts = within(
+      await screen.findByRole('navigation', { name: 'Atalhos para as telas' }),
+    )
+
+    await user.click(shortcuts.getByRole('link', { name: 'Metas' }))
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Metas' })).toBeInTheDocument()
   })
 })

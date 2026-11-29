@@ -1,8 +1,10 @@
+import { Suspense } from 'react'
 import { Outlet } from 'react-router'
 
 import { Logo } from '@/components/Logo'
 
 import { usePageTitle } from '../usePageTitle'
+import { AuthPageFallback } from './PageFallback'
 import { ThemeToggle } from './ThemeToggle'
 
 /**
@@ -34,7 +36,9 @@ export function AuthLayout() {
             {/* Fio com o degradê da marca, ligando estas telas à faixa de título do app. */}
             <div className="h-1.5 bg-linear-to-r from-band-from to-band-to" aria-hidden="true" />
             <div className="px-4 pt-6 pb-8 sm:px-8 sm:pt-8">
-              <Outlet />
+              <Suspense fallback={<AuthPageFallback />}>
+                <Outlet />
+              </Suspense>
             </div>
           </div>
         </div>

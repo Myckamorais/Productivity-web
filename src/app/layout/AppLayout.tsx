@@ -1,17 +1,18 @@
-import { useCallback, useState } from 'react'
+import { Suspense, useCallback, useState } from 'react'
 import { Outlet } from 'react-router'
 
 import { useCurrentUser } from '@/features/auth/hooks/useCurrentUser'
 import { useLogout } from '@/features/auth/hooks/useLogout'
 import { NewTaskFab } from '@/features/tasks/components/NewTaskFab'
-import { TaskFormModal } from '@/features/tasks/components/TaskFormModal'
 import { TimerProvider } from '@/features/timer/TimerProvider'
 import { storage } from '@/lib/storage'
 
+import { TaskFormModal } from '../lazyPages'
 import { usePageTitle } from '../usePageTitle'
 import { Header } from './Header'
 import { MobileNavDrawer } from './MobileNavDrawer'
 import { PageBand } from './PageBand'
+import { PageFallback } from './PageFallback'
 import { Sidebar } from './Sidebar'
 
 const SIDEBAR_STORAGE_KEY = 'myck-sidebar-collapsed'
@@ -67,13 +68,23 @@ export function AppLayout() {
               tabIndex={-1}
               className="mx-auto w-full max-w-7xl p-4 pb-24 sm:p-6 sm:pb-28 lg:p-8 lg:pb-28"
             >
-              <Outlet />
+              {/* Telas carregadas sob demanda: só esta área mostra o esqueleto enquanto o código chega;
+                  cabeçalho, menu e faixa já aparecem na hora. */}
+              <Suspense fallback={<PageFallback />}>
+                <Outlet />
+              </Suspense>
             </main>
           </div>
         </div>
         <MobileNavDrawer open={isMenuOpen} onClose={closeMenu} />
         <NewTaskFab onClick={() => setNewTaskOpen(true)} />
-        {isNewTaskOpen && <TaskFormModal onClose={() => setNewTaskOpen(false)} />}
+        {/* Formulário carregado sob demanda (fallback vazio: normalmente já foi baixado em segundo
+            plano pelo prefetchPages quando o usuário toca no botão). */}
+        {isNewTaskOpen && (
+          <Suspense fallback={null}>
+            <TaskFormModal onClose={() => setNewTaskOpen(false)} />
+          </Suspense>
+        )}
       </div>
     </TimerProvider>
   )

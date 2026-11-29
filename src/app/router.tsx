@@ -2,20 +2,23 @@ import type { RouteObject } from 'react-router'
 
 import { RedirectIfAuthenticated } from '@/features/auth/components/RedirectIfAuthenticated'
 import { RequireAuth } from '@/features/auth/components/RequireAuth'
-import { LoginPage } from '@/features/auth/pages/LoginPage'
-import { RegisterPage } from '@/features/auth/pages/RegisterPage'
-import { CalendarPage } from '@/features/calendar/pages/CalendarPage'
-import { CategoriesPage } from '@/features/categories/pages/CategoriesPage'
-import { DashboardPage } from '@/features/dashboard/pages/DashboardPage'
-import { GoalsPage } from '@/features/goals/pages/GoalsPage'
-import { ReportsRoute } from '@/features/reports/pages/ReportsRoute'
-import { SettingsPage } from '@/features/settings/pages/SettingsPage'
-import { TasksPage } from '@/features/tasks/pages/TasksPage'
 
 import { AppLayout } from './layout/AppLayout'
 import { AuthLayout } from './layout/AuthLayout'
+import {
+  CalendarPage,
+  CategoriesPage,
+  DashboardPage,
+  GoalsPage,
+  LoginPage,
+  RegisterPage,
+  ReportsPage,
+  SettingsPage,
+  TasksPage,
+} from './lazyPages'
 import type { RouteHandle } from './navigation'
 import { NotFoundPage } from './NotFoundPage'
+import { RouteErrorPage } from './RouteErrorPage'
 
 // Vitrine de componentes: só em desenvolvimento e carregada sob demanda ("lazy"). No build,
 // import.meta.env.DEV vira `false` e o Vite descarta este trecho (não vai para o site publicado).
@@ -39,36 +42,57 @@ const devRoutes: RouteObject[] = import.meta.env.DEV
  * Dois grupos, cada um com seu "guarda" (pense nas regras de acesso do Spring Security):
  * - /login e /cadastro: públicas; quem já está logado é levado ao Início;
  * - todas as demais: exigem sessão; sem ela, vão para o login (inclusive endereços inexistentes).
+ *
+ * As telas vêm de lazyPages.ts (carregadas sob demanda); o <Suspense> que mostra o esqueleto enquanto
+ * o código de uma tela chega fica nos layouts (AppLayout e AuthLayout), em volta do <Outlet />.
  */
 export const routes: RouteObject[] = [
   {
     element: <RedirectIfAuthenticated />,
+    // Erro fora das telas (no layout): página de erro ocupando a tela toda.
+    errorElement: <RouteErrorPage fullPage />,
     children: [
       {
         element: <AuthLayout />,
         children: [
-          { path: 'login', element: <LoginPage />, handle: { title: 'Entrar' } },
-          { path: 'cadastro', element: <RegisterPage />, handle: { title: 'Criar conta' } },
+          {
+            // Rota sem caminho só para o "errorElement": um erro numa tela aparece dentro do layout.
+            errorElement: <RouteErrorPage />,
+            children: [
+              { path: 'login', element: <LoginPage />, handle: { title: 'Entrar' } },
+              { path: 'cadastro', element: <RegisterPage />, handle: { title: 'Criar conta' } },
+            ],
+          },
         ],
       },
     ],
   },
   {
     element: <RequireAuth />,
+    errorElement: <RouteErrorPage fullPage />,
     children: [
       {
         element: <AppLayout />,
         children: [
-          { index: true, element: <DashboardPage />, handle: { title: 'Início' } },
-          { path: 'tarefas', element: <TasksPage />, handle: { title: 'Tarefas' } },
-          { path: 'metas', element: <GoalsPage />, handle: { title: 'Metas' } },
-          { path: 'calendario', element: <CalendarPage />, handle: { title: 'Calendário' } },
-          // Relatórios é carregada sob demanda (ver ReportsRoute): os gráficos só baixam quando usados.
-          { path: 'relatorios', element: <ReportsRoute />, handle: { title: 'Relatórios' } },
-          { path: 'categorias', element: <CategoriesPage />, handle: { title: 'Categorias' } },
-          { path: 'configuracoes', element: <SettingsPage />, handle: { title: 'Configurações' } },
-          ...devRoutes,
-          { path: '*', element: <NotFoundPage />, handle: { title: 'Página não encontrada' } },
+          {
+            // Idem: erro numa tela interna aparece no lugar dela, com o menu à mão.
+            errorElement: <RouteErrorPage />,
+            children: [
+              { index: true, element: <DashboardPage />, handle: { title: 'Início' } },
+              { path: 'tarefas', element: <TasksPage />, handle: { title: 'Tarefas' } },
+              { path: 'metas', element: <GoalsPage />, handle: { title: 'Metas' } },
+              { path: 'calendario', element: <CalendarPage />, handle: { title: 'Calendário' } },
+              { path: 'relatorios', element: <ReportsPage />, handle: { title: 'Relatórios' } },
+              { path: 'categorias', element: <CategoriesPage />, handle: { title: 'Categorias' } },
+              {
+                path: 'configuracoes',
+                element: <SettingsPage />,
+                handle: { title: 'Configurações' },
+              },
+              ...devRoutes,
+              { path: '*', element: <NotFoundPage />, handle: { title: 'Página não encontrada' } },
+            ],
+          },
         ],
       },
     ],

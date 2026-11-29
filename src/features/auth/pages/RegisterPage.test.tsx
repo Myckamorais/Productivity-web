@@ -6,10 +6,10 @@ import { sessionStore } from '@/api/session'
 import { buildErrorResponse } from '@/test/factories/errorResponse'
 import { buildUser } from '@/test/factories/auth'
 import { apiUrl, server } from '@/test/msw/server'
-import { renderApp } from '@/test/render'
+import { renderAppReady } from '@/test/render'
 
 async function fillForm(
-  user: ReturnType<typeof renderApp>['user'],
+  user: Awaited<ReturnType<typeof renderAppReady>>['user'],
   { name = 'Ana Souza', email = 'ana@exemplo.com', password = 'senha-secreta' } = {},
 ) {
   if (name) await user.type(screen.getByLabelText('Nome'), name)
@@ -27,7 +27,7 @@ describe('Tela de cadastro', () => {
         return HttpResponse.json(buildUser({ name: 'Ana Souza' }), { status: 201 })
       }),
     )
-    const { user } = renderApp('/cadastro', { authenticated: false })
+    const { user } = await renderAppReady('/cadastro', { authenticated: false })
 
     // When
     await fillForm(user)
@@ -45,14 +45,14 @@ describe('Tela de cadastro', () => {
     expect(await screen.findByText('Conta criada. Boas-vindas, Ana!')).toBeInTheDocument()
   })
 
-  it('deve mostrar o fuso horário que será usado', () => {
-    renderApp('/cadastro', { authenticated: false })
+  it('deve mostrar o fuso horário que será usado', async () => {
+    await renderAppReady('/cadastro', { authenticated: false })
 
     expect(screen.getByText(Intl.DateTimeFormat().resolvedOptions().timeZone)).toBeInTheDocument()
   })
 
   it('deve validar a senha curta antes de enviar', async () => {
-    const { user } = renderApp('/cadastro', { authenticated: false })
+    const { user } = await renderAppReady('/cadastro', { authenticated: false })
 
     await fillForm(user, { password: '1234567' })
     await user.click(screen.getByRole('button', { name: 'Criar conta' }))
@@ -78,7 +78,7 @@ describe('Tela de cadastro', () => {
         ),
       ),
     )
-    const { user } = renderApp('/cadastro', { authenticated: false })
+    const { user } = await renderAppReady('/cadastro', { authenticated: false })
 
     // When
     await fillForm(user)
@@ -100,7 +100,7 @@ describe('Tela de cadastro', () => {
         }),
       ),
     )
-    const { user } = renderApp('/cadastro', { authenticated: false })
+    const { user } = await renderAppReady('/cadastro', { authenticated: false })
 
     // When
     await fillForm(user)
@@ -115,7 +115,7 @@ describe('Tela de cadastro', () => {
   })
 
   it('deve mostrar ou ocultar a senha pelo botão do campo', async () => {
-    const { user } = renderApp('/cadastro', { authenticated: false })
+    const { user } = await renderAppReady('/cadastro', { authenticated: false })
     const password = screen.getByLabelText('Senha')
 
     await user.click(screen.getByRole('button', { name: 'Mostrar senha' }))

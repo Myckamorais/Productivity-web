@@ -24,6 +24,7 @@ C:\Users\Myckael\Documents\Front-end Planejamento.txt   ← ambiente, decisões 
 | `npm run test` / `npm run test:watch` | Vitest + Testing Library + MSW |
 | `npm run build` | Checa tipos e gera `dist/` |
 | `npm run check` | lint + test + build — critério de entrega de cada fase |
+| `npm run e2e` | Playwright (fluxo principal + acessibilidade) contra a API LOCAL, no build servido na 4173 |
 
 Em desenvolvimento, `/dev/componentes` mostra a vitrine dos componentes de UX (não vai para o build).
 
@@ -38,8 +39,14 @@ src/
 │                KpiCard, ProgressBar...; toast/)
 ├── lib/         utilitários (cn, storage)
 ├── styles/      index.css (tema Tailwind: tokens claro/escuro)
-└── test/        setup, MSW (server/handlers), fábricas, renderApp/renderWithProviders
+└── test/        setup, MSW (server/handlers), fábricas, renderApp/renderAppReady/renderWithProviders
+e2e/             Playwright: specs, global-setup (cria o usuário de teste), support/ (API, fixtures)
+vite/            plugin da CSP (Content-Security-Policy no index.html do build)
+render.yaml      Blueprint do Render Static Site (rewrite SPA, cabeçalhos)
 ```
+
+Telas são carregadas sob demanda (`src/app/lazyPages.ts`); o `<Suspense>` fica nos layouts. Nos testes,
+use `renderAppReady` quando consultar a tela logo após montar sem um `findBy` antes.
 
 ## Regras de código
 - TypeScript estrito, sem `any`; tipos da API espelham os DTOs do backend

@@ -1,0 +1,49 @@
+# Blueprint da Render para o front-end (decisão D4: Render Static Site, gratuito e que não "dorme").
+# Na Render: New > Blueprint > escolher o repositório Productivity-web. Nada aqui é segredo: o front só
+# conhece endereços públicos (VITE_API_URL vem do .env.production, versionado).
+services:
+  - type: web
+    name: myck-productivity-web
+    runtime: static
+    # npm ci: instala exatamente as versões do package-lock.json (build reproduzível, como o mvnw).
+    # npm run build: checa os tipos e gera dist/ com o .env.production (API publicada).
+    buildCommand: npm ci && npm run build
+    staticPublishPath: ./dist
+    # Deploy automático a cada push na main (igual à API)
+    autoDeploy: true
+    branch: main
+    pullRequestPreviewsEnabled: false
+    envVars:
+      # Mesma versão do Node usada no desenvolvimento (node -v)
+      - key: NODE_VERSION
+        value: '26'
+    routes:
+      # SPA: /tarefas, /metas... não existem como arquivos; quem resolve é o React Router. A Render só
+      # aplica a regra quando o arquivo pedido NÃO existe, então /assets/*.js continuam servidos direto.
+      # Sem isto, recarregar a página em /tarefas daria 404.
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    headers:
+      # Arquivos com hash no nome (index-AbC123.js): o conteúdo nunca muda para o mesmo nome, então o
+      # navegador pode guardá-los por 1 ano. Um deploy novo gera nomes novos.
+      - path: /assets/*
+        name: Cache-Control
+        value: public, max-age=31536000, immutable
+      # Segurança (complementam a CSP que vai no index.html, ver vite/csp-plugin.ts):
+      # não deixar outro site embutir o app num iframe (clickjacking)
+      - path: /*
+        name: X-Frame-Options
+        value: DENY
+      # o navegador não "adivinha" o tipo de um arquivo diferente do informado
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      # links para outros sites (ex.: Telegram) não levam o caminho completo da página
+      - path: /*
+        name: Referrer-Policy
+        value: strict-origin-when-cross-origin
+      # recursos do aparelho que o app não usa ficam desligados
+      - path: /*
+        name: Permissions-Policy
+        value: camera=(), microphone=(), geolocation=()

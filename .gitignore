@@ -27,6 +27,9 @@ dist-ssr
 coverage
 test-results
 playwright-report
+blob-report
+dist-e2e
+e2e/.auth
 
 # Variáveis locais (sobrescritas pessoais). Os .env.development/.production/.test são versionados
 # porque só têm endereços públicos.

@@ -6,7 +6,7 @@ import { sessionStore } from '@/api/session'
 import { buildErrorResponse } from '@/test/factories/errorResponse'
 import { buildAuthResponse, buildUser } from '@/test/factories/auth'
 import { apiUrl, server } from '@/test/msw/server'
-import { renderApp } from '@/test/render'
+import { renderAppReady } from '@/test/render'
 
 function emailField() {
   return screen.getByLabelText('E-mail')
@@ -33,7 +33,7 @@ describe('Tela de login', () => {
         return HttpResponse.json(buildUser({ name: 'Ana Souza' }))
       }),
     )
-    const { user } = renderApp('/login', { authenticated: false })
+    const { user } = await renderAppReady('/login', { authenticated: false })
 
     // When
     await user.type(emailField(), 'ana@exemplo.com')
@@ -50,7 +50,7 @@ describe('Tela de login', () => {
   })
 
   it('deve começar com o foco no campo de e-mail', async () => {
-    renderApp('/login', { authenticated: false })
+    await renderAppReady('/login', { authenticated: false })
 
     await waitFor(() => expect(emailField()).toHaveFocus())
   })
@@ -63,7 +63,7 @@ describe('Tela de login', () => {
         return HttpResponse.json(buildAuthResponse())
       }),
     )
-    const { user } = renderApp('/login', { authenticated: false })
+    const { user } = await renderAppReady('/login', { authenticated: false })
 
     await user.click(submitButton())
 
@@ -74,7 +74,7 @@ describe('Tela de login', () => {
   })
 
   it('deve avisar quando o e-mail tem formato inválido', async () => {
-    const { user } = renderApp('/login', { authenticated: false })
+    const { user } = await renderAppReady('/login', { authenticated: false })
 
     await user.type(emailField(), 'ana-sem-arroba')
     await user.type(passwordField(), 'qualquer')
@@ -98,7 +98,7 @@ describe('Tela de login', () => {
         ),
       ),
     )
-    const { user } = renderApp('/login', { authenticated: false })
+    const { user } = await renderAppReady('/login', { authenticated: false })
 
     // When
     await user.type(emailField(), 'ana@exemplo.com')
@@ -123,7 +123,7 @@ describe('Tela de login', () => {
         ),
       ),
     )
-    const { user } = renderApp('/login', { authenticated: false })
+    const { user } = await renderAppReady('/login', { authenticated: false })
 
     await user.type(emailField(), 'ana@exemplo.com')
     await user.type(passwordField(), ' ')
@@ -149,7 +149,7 @@ describe('Tela de login', () => {
         ),
       ),
     )
-    const { user } = renderApp('/login', { authenticated: false })
+    const { user } = await renderAppReady('/login', { authenticated: false })
 
     // When
     await user.type(emailField(), 'ana@exemplo.com')
@@ -179,7 +179,7 @@ describe('Tela de login', () => {
         return HttpResponse.json(buildAuthResponse())
       }),
     )
-    const { user } = renderApp('/login', { authenticated: false })
+    const { user } = await renderAppReady('/login', { authenticated: false })
 
     // When
     await user.type(emailField(), 'ana@exemplo.com')
@@ -193,7 +193,7 @@ describe('Tela de login', () => {
   })
 
   it('deve levar ao cadastro pelo link "Criar conta"', async () => {
-    const { user } = renderApp('/login', { authenticated: false })
+    const { user } = await renderAppReady('/login', { authenticated: false })
 
     await user.click(screen.getByRole('link', { name: 'Criar conta' }))
 

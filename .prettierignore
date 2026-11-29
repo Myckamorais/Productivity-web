@@ -4,3 +4,7 @@ node_modules
 package-lock.json
 CLAUDE.md
 README.md
+dist-e2e
+test-results
+playwright-report
+e2e/.auth
