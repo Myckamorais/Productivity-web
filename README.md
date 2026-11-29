@@ -1,8 +1,14 @@
 # Myck Productivity — Web
 
-Front-end (React + TypeScript + Vite) do Myck Productivity: tarefas, metas, cronômetro de foco,
-dashboard, relatórios, calendário e vínculo com o bot do Telegram. Consome a API REST
-[Myck Productivity API](https://myck-productivity-api.onrender.com/swagger-ui.html).
+Interface do **Myck Productivity**, um sistema pessoal que eu fiz para me ajudar a **manter o foco nos estudos
+e no dia a dia**: anotar tarefas, cronometrar o tempo de cada uma e acompanhar a evolução no Início, nos
+Relatórios e no Calendário.
+
+Tarefas, metas, cronômetro de foco, dashboard, relatórios, calendário e vínculo com o bot do Telegram.
+Feito em React + TypeScript + Vite, consumindo a [API REST do projeto](https://github.com/Myckamorais/Productivity)
+publicada em https://myck-productivity-api.onrender.com (documentação em `/swagger-ui.html`).
+
+- **Site publicado:** https://myck-productivity-web.onrender.com
 
 ## Rodando
 
