@@ -1,7 +1,11 @@
-/** Estado passado ao /login: para onde voltar depois de entrar e o e-mail para preencher. */
+/**
+ * Estado passado ao /login: para onde voltar depois de entrar, o e-mail para preencher e se a senha
+ * acabou de ser redefinida (mostra "Senha alterada. Entre com a nova senha.").
+ */
 export interface LoginLocationState {
   from?: string
   email?: string
+  passwordReset?: boolean
 }
 
 /**

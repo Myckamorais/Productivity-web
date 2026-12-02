@@ -22,3 +22,11 @@ export function buildAuthResponse(overrides: Partial<AuthResponse> = {}): AuthRe
     ...overrides,
   }
 }
+
+/** Código de redefinição de senha como a API gera: base64url com 43 caracteres. */
+export const RESET_TOKEN = 'Abc123_-Xyz789abcDEF456ghiJKL012mnoPQR345st'
+
+/** Fragmento do link do e-mail para a tela de redefinição (/redefinir-senha#token=...). */
+export function resetLink(token: string = RESET_TOKEN): string {
+  return `/redefinir-senha#token=${token}`
+}

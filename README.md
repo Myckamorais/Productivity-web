@@ -4,7 +4,8 @@ Interface do **Myck Productivity**, um sistema pessoal que eu fiz para me ajudar
 e no dia a dia**: anotar tarefas, cronometrar o tempo de cada uma e acompanhar a evolução no Início, nos
 Relatórios e no Calendário.
 
-Tarefas, metas, cronômetro de foco, dashboard, relatórios, calendário e vínculo com o bot do Telegram.
+Tarefas, metas, cronômetro de foco, dashboard, relatórios, calendário, vínculo com o bot do Telegram e
+"esqueci minha senha" (link de redefinição por e-mail).
 Feito em React + TypeScript + Vite, consumindo a [API REST do projeto](https://github.com/Myckamorais/Productivity)
 publicada em https://myck-productivity-api.onrender.com (documentação em `/swagger-ui.html`).
 

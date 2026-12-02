@@ -37,7 +37,8 @@ export const apiClient = axios.create({
 })
 
 apiClient.interceptors.request.use((config) => {
-  // Toda rota exige o token, exceto /auth/login e /auth/register (que justamente o geram).
+  // Toda rota exige o token, exceto as públicas de /auth/: login e cadastro (que justamente o geram) e
+  // esqueci/redefinir senha (usadas por quem não consegue entrar).
   const token = sessionStore.getAccessToken()
   if (token && !config.url?.startsWith('/auth/')) {
     config.headers.set('Authorization', `Bearer ${token}`)

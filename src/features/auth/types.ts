@@ -33,3 +33,14 @@ export interface UserResponse {
   dailyFocusGoalMinutes?: number | null
   createdAt: string
 }
+
+/** Corpo do POST /auth/forgot-password (pedir o link de redefinição por e-mail). */
+export interface ForgotPasswordRequest {
+  email: string
+}
+
+/** Corpo do POST /auth/reset-password: o código do link do e-mail e a senha nova (8 a 72). */
+export interface ResetPasswordRequest {
+  token: string
+  newPassword: string
+}

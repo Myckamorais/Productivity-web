@@ -54,6 +54,25 @@ for (const colorScheme of ['light', 'dark'] as const) {
       await expectNoHorizontalScroll(page)
     })
 
+    test('deve passar nas telas de esqueci e redefinir senha', async ({ page }) => {
+      await page.goto('/esqueci-senha')
+      await expect(page.getByRole('heading', { name: 'Esqueci minha senha' })).toBeVisible()
+      await expectNoViolations(page)
+      await expectNoHorizontalScroll(page)
+
+      // Com um código no formato certo, a tela mostra o formulário (nada é enviado à API aqui).
+      await page.goto(`/redefinir-senha#token=${'a'.repeat(43)}`)
+      await expect(page.getByRole('heading', { name: 'Criar nova senha' })).toBeVisible()
+      await expectNoViolations(page)
+      await expectNoHorizontalScroll(page)
+
+      // Sem código: o estado de link inválido.
+      await page.goto('/redefinir-senha')
+      await expect(page.getByRole('heading', { name: 'Link inválido ou expirado' })).toBeVisible()
+      await expectNoViolations(page)
+      await expectNoHorizontalScroll(page)
+    })
+
     test('deve passar em todas as telas internas', async ({ page, user }) => {
       await signIn(page, user)
       // Navega pelo menu (sem recarregar a página a cada tela, como o usuário faria).

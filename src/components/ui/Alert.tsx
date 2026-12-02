@@ -1,14 +1,20 @@
-import { CircleAlert, Info } from 'lucide-react'
+import { CircleAlert, CircleCheck, Info } from 'lucide-react'
 import type { ReactNode } from 'react'
 
 import { cn } from '@/lib/cn'
 
 interface AlertProps {
-  /** "error": algo deu errado (anunciado na hora pelo leitor de tela); "info": aviso neutro. */
-  tone?: 'error' | 'info'
+  /**
+   * "error": algo deu errado (anunciado na hora pelo leitor de tela); "info": aviso neutro;
+   * "success": algo deu certo (ex.: "Senha alterada"). Info e success usam as cores da marca e só
+   * mudam o ícone: o verde dos indicadores não tem contraste suficiente sobre o branco.
+   */
+  tone?: 'error' | 'info' | 'success'
   children: ReactNode
   className?: string
 }
+
+const icons = { error: CircleAlert, info: Info, success: CircleCheck }
 
 /**
  * Aviso em linha, dentro do formulário ou da tela (ex.: "E-mail ou senha inválidos.").
@@ -16,7 +22,7 @@ interface AlertProps {
  * a única pista.
  */
 export function Alert({ tone = 'error', children, className }: AlertProps) {
-  const Icon = tone === 'error' ? CircleAlert : Info
+  const Icon = icons[tone]
   return (
     <div
       role={tone === 'error' ? 'alert' : 'status'}

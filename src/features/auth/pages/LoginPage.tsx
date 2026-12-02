@@ -17,6 +17,9 @@ import { useSession } from '../hooks/useSession'
 import type { LoginLocationState } from '../redirect'
 import { loginSchema, type LoginFormInput, type LoginFormValues } from '../schemas'
 
+const linkClasses =
+  'inline-flex min-h-11 items-center font-semibold text-primary-solid underline-offset-4 hover:underline'
+
 /**
  * Tela de login. Depois de entrar, quem leva ao Início (ou à página pedida antes) é o
  * RedirectIfAuthenticated: ao começar a sessão, ele percebe e redireciona sozinho.
@@ -71,8 +74,12 @@ export function LoginPage() {
         <p className="text-sm text-muted">Que bom te ver! Entre para organizar o seu dia.</p>
       </div>
 
-      {endReason === 'expired' && (
-        <Alert tone="info">Sua sessão expirou. Entre de novo para continuar de onde parou.</Alert>
+      {state?.passwordReset ? (
+        <Alert tone="success">Senha alterada. Entre com a nova senha.</Alert>
+      ) : (
+        endReason === 'expired' && (
+          <Alert tone="info">Sua sessão expirou. Entre de novo para continuar de onde parou.</Alert>
+        )
       )}
 
       {/* noValidate: quem valida é o Zod, com mensagens em português perto de cada campo. */}
@@ -92,6 +99,13 @@ export function LoginPage() {
           error={errors.password?.message}
           {...register('password')}
         />
+        {/* Logo abaixo da senha, onde o usuário percebe que esqueceu. -mt-2 aproxima do campo sem
+            perder os 44 px de área de toque do link. */}
+        <div className="-mt-2 flex justify-end">
+          <Link to="/esqueci-senha" className={`${linkClasses} text-sm`}>
+            Esqueci minha senha
+          </Link>
+        </div>
 
         {isLocked && lockMessage && <Alert>{lockMessage}</Alert>}
         {!isLocked && formError && <Alert>{formError}</Alert>}
@@ -110,10 +124,7 @@ export function LoginPage() {
 
       <p className="text-center text-sm text-muted">
         Ainda não tem conta?{' '}
-        <Link
-          to="/cadastro"
-          className="inline-flex min-h-11 items-center font-semibold text-primary-solid underline-offset-4 hover:underline"
-        >
+        <Link to="/cadastro" className={linkClasses}>
           Criar conta
         </Link>
       </p>

@@ -17,6 +17,14 @@ const loaders = {
   login: () => import('@/features/auth/pages/LoginPage').then((m) => ({ default: m.LoginPage })),
   register: () =>
     import('@/features/auth/pages/RegisterPage').then((m) => ({ default: m.RegisterPage })),
+  forgotPassword: () =>
+    import('@/features/auth/pages/ForgotPasswordPage').then((m) => ({
+      default: m.ForgotPasswordPage,
+    })),
+  resetPassword: () =>
+    import('@/features/auth/pages/ResetPasswordPage').then((m) => ({
+      default: m.ResetPasswordPage,
+    })),
   dashboard: () =>
     import('@/features/dashboard/pages/DashboardPage').then((m) => ({ default: m.DashboardPage })),
   tasks: () => import('@/features/tasks/pages/TasksPage').then((m) => ({ default: m.TasksPage })),
@@ -41,6 +49,8 @@ const loaders = {
 
 export const LoginPage = lazy(loaders.login)
 export const RegisterPage = lazy(loaders.register)
+export const ForgotPasswordPage = lazy(loaders.forgotPassword)
+export const ResetPasswordPage = lazy(loaders.resetPassword)
 export const DashboardPage = lazy(loaders.dashboard)
 export const TasksPage = lazy(loaders.tasks)
 export const GoalsPage = lazy(loaders.goals)

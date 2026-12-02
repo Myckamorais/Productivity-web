@@ -9,10 +9,12 @@ import {
   CalendarPage,
   CategoriesPage,
   DashboardPage,
+  ForgotPasswordPage,
   GoalsPage,
   LoginPage,
   RegisterPage,
   ReportsPage,
+  ResetPasswordPage,
   SettingsPage,
   TasksPage,
 } from './lazyPages'
@@ -39,8 +41,10 @@ const devRoutes: RouteObject[] = import.meta.env.DEV
  * Tabela de rotas (o equivalente aos @GetMapping das telas). Fica separada da criação do roteador
  * para que os testes montem a MESMA tabela num roteador em memória.
  *
- * Dois grupos, cada um com seu "guarda" (pense nas regras de acesso do Spring Security):
+ * Três grupos (pense nas regras de acesso do Spring Security):
  * - /login e /cadastro: públicas; quem já está logado é levado ao Início;
+ * - /esqueci-senha e /redefinir-senha: públicas e SEM guarda (como um permitAll): o link do e-mail
+ *   precisa funcionar mesmo para quem já está logado neste navegador;
  * - todas as demais: exigem sessão; sem ela, vão para o login (inclusive endereços inexistentes).
  *
  * As telas vêm de lazyPages.ts (carregadas sob demanda); o <Suspense> que mostra o esqueleto enquanto
@@ -62,6 +66,27 @@ export const routes: RouteObject[] = [
               { path: 'login', element: <LoginPage />, handle: { title: 'Entrar' } },
               { path: 'cadastro', element: <RegisterPage />, handle: { title: 'Criar conta' } },
             ],
+          },
+        ],
+      },
+    ],
+  },
+  {
+    element: <AuthLayout />,
+    errorElement: <RouteErrorPage fullPage />,
+    children: [
+      {
+        errorElement: <RouteErrorPage />,
+        children: [
+          {
+            path: 'esqueci-senha',
+            element: <ForgotPasswordPage />,
+            handle: { title: 'Esqueci minha senha' },
+          },
+          {
+            path: 'redefinir-senha',
+            element: <ResetPasswordPage />,
+            handle: { title: 'Redefinir senha' },
           },
         ],
       },
