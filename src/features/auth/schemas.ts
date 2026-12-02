@@ -19,8 +19,8 @@ export const loginSchema = z.object({
   password: z.string().min(1, 'A senha é obrigatória.'),
 })
 
-// Mesma regra de senha do cadastro e da redefinição (8 a 72 caracteres, como no backend).
-const newPassword = z
+// Mesma regra de senha do cadastro, da redefinição e do "Alterar senha" (8 a 72, como no backend).
+export const newPassword = z
   .string()
   .min(1, 'A senha é obrigatória.')
   .min(8, 'A senha precisa ter pelo menos 8 caracteres.')

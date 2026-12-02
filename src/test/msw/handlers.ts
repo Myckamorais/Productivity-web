@@ -16,6 +16,10 @@ export const handlers: RequestHandler[] = [
   // Esqueci/redefinir senha: 202 e 204 sem corpo, como a API.
   http.post(api('/auth/forgot-password'), () => new HttpResponse(null, { status: 202 })),
   http.post(api('/auth/reset-password'), () => new HttpResponse(null, { status: 204 })),
+  // Alterar senha: devolve um token novo (o antigo deixa de valer).
+  http.put(api('/users/me/password'), () =>
+    HttpResponse.json(buildAuthResponse({ accessToken: 'token-depois-da-troca' })),
+  ),
   // Listas vazias por padrão: telas que as buscam (ex.: ao navegar para Metas) abrem no estado vazio.
   http.get(api('/categories'), () => HttpResponse.json([])),
   http.get(api('/goals'), () => HttpResponse.json([])),

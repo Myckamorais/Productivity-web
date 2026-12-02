@@ -1,5 +1,6 @@
 import { z } from 'zod'
 
+import { newPassword } from '@/features/auth/schemas'
 import type { UserResponse } from '@/features/auth/types'
 
 /**
@@ -105,3 +106,28 @@ export function goalTotalMinutes(goalHours: string, goalMinutes: string): number
   const minutes = parseWhole(goalMinutes.trim())
   return hours === null || minutes === null ? null : hours * 60 + minutes
 }
+
+/**
+ * "Alterar senha": as regras do ChangePasswordRequest do backend (senha atual obrigatória; nova com 8 a
+ * 72 caracteres e diferente da atual) mais a confirmação, que só existe no front (pega erro de
+ * digitação: a API recebe apenas currentPassword e newPassword). Os refine olham dois campos juntos,
+ * como uma validação de classe no Bean Validation, e apontam o erro no campo certo.
+ */
+export const changePasswordSchema = z
+  .object({
+    // A senha nunca é "aparada": espaços podem fazer parte dela.
+    currentPassword: z.string().min(1, 'A senha atual é obrigatória.'),
+    newPassword,
+    confirmPassword: z.string().min(1, 'Repita a nova senha.'),
+  })
+  .refine((values) => values.newPassword !== values.currentPassword, {
+    path: ['newPassword'],
+    message: 'A nova senha deve ser diferente da atual.',
+  })
+  .refine((values) => values.confirmPassword === values.newPassword, {
+    path: ['confirmPassword'],
+    message: 'As senhas não conferem. Digite a mesma senha nos dois campos.',
+  })
+
+export type ChangePasswordFormInput = z.input<typeof changePasswordSchema>
+export type ChangePasswordFormValues = z.output<typeof changePasswordSchema>

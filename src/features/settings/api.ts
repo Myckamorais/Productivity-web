@@ -1,7 +1,12 @@
 import { apiClient } from '@/api/client'
-import type { UserResponse } from '@/features/auth/types'
+import type { AuthResponse, UserResponse } from '@/features/auth/types'
 
-import type { TelegramLinkCode, TelegramLinkStatus, UserSettingsRequest } from './types'
+import type {
+  ChangePasswordRequest,
+  TelegramLinkCode,
+  TelegramLinkStatus,
+  UserSettingsRequest,
+} from './types'
 
 /**
  * Chamadas HTTP de Configurações e Telegram (o "client" da feature, como um Feign no Spring).
@@ -11,6 +16,17 @@ import type { TelegramLinkCode, TelegramLinkStatus, UserSettingsRequest } from '
 /** PUT /users/me/settings: devolve o usuário já atualizado (fuso e meta novos). */
 export async function updateSettings(request: UserSettingsRequest): Promise<UserResponse> {
   const { data } = await apiClient.put<UserResponse>('/users/me/settings', request)
+  return data
+}
+
+/**
+ * PUT /users/me/password: troca a senha e devolve um token NOVO (o antigo deixa de valer na hora).
+ * `rotatesToken` avisa o interceptor de que esta chamada é a própria troca (ver api/client.ts).
+ */
+export async function changePassword(request: ChangePasswordRequest): Promise<AuthResponse> {
+  const { data } = await apiClient.put<AuthResponse>('/users/me/password', request, {
+    rotatesToken: true,
+  })
   return data
 }
 

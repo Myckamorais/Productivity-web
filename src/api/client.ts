@@ -27,6 +27,12 @@ export const API_TIMEOUT_MS = 90_000
 declare module 'axios' {
   interface InternalAxiosRequestConfig {
     slowRequestId?: number
+    /** Já foi repetida com um token mais novo depois de um 401 (só se repete uma vez). */
+    tokenRetried?: boolean
+  }
+  interface AxiosRequestConfig {
+    /** A chamada troca o token (ex.: alterar senha): um 401 dela não espera pela própria troca. */
+    rotatesToken?: boolean
   }
 }
 
@@ -52,16 +58,34 @@ apiClient.interceptors.response.use(
     slowRequests.finish(response.config.slowRequestId)
     return response
   },
-  (error: unknown) => {
+  async (error: unknown) => {
     if (axios.isAxiosError(error)) {
-      slowRequests.finish(error.config?.slowRequestId)
-      // 401 numa chamada que levou o token = token vencido ou inválido: a sessão acaba e as rotas
-      // protegidas mandam para o login com o aviso. (O 401 do próprio login significa "senha errada"
-      // e não entra aqui, porque essa chamada não leva token.)
-      if (error.response?.status === 401 && error.config?.headers.has('Authorization')) {
+      const config = error.config
+      slowRequests.finish(config?.slowRequestId)
+      // 401 numa chamada que levou o token = token vencido ou inválido. (O 401 do próprio login
+      // significa "senha errada" e não entra aqui, porque essa chamada não leva token.)
+      if (error.response?.status === 401 && config?.headers.has('Authorization')) {
+        const usedToken = bearerToken(config.headers.get('Authorization'))
+        // Trocar a senha invalida na hora os tokens emitidos antes. Uma chamada que saiu com o token
+        // antigo enquanto a troca acontecia (ex.: a recarga do Início) leva 401 sem a sessão ter
+        // acabado: espera a troca terminar e repete UMA vez com o token novo. A chamada da própria
+        // troca não espera (esperaria por ela mesma).
+        if (!config.rotatesToken) await sessionStore.waitForRotation()
+        const newer = config.tokenRetried ? null : sessionStore.adoptNewerToken(usedToken)
+        if (newer) {
+          config.tokenRetried = true
+          return apiClient.request(config)
+        }
+        // Sem token melhor: a sessão acabou de verdade (venceu, ou a senha foi trocada em outro
+        // aparelho). As rotas protegidas mandam para o login com o aviso de sessão expirada.
         sessionStore.end('expired')
       }
     }
     return Promise.reject(error)
   },
 )
+
+/** "Bearer abc" → "abc" (o header pode vir como texto ou, em tese, outro tipo do Axios). */
+function bearerToken(header: unknown): string {
+  return typeof header === 'string' ? header.replace(/^Bearer\s+/i, '') : ''
+}

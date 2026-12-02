@@ -30,3 +30,12 @@ export interface TelegramLinkCode {
   /** Link que abre o bot já com o código: https://t.me/<bot>?start=CÓDIGO. */
   deepLink: string
 }
+
+/**
+ * Corpo do PUT /users/me/password ("Alterar senha" logado). A resposta é o mesmo AuthResponse do
+ * login: um token NOVO, porque a troca invalida na hora os tokens emitidos antes dela.
+ */
+export interface ChangePasswordRequest {
+  currentPassword: string
+  newPassword: string
+}

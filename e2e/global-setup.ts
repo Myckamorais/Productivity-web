@@ -3,6 +3,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import {
   API_URL,
   createUserWithSampleData,
+  deleteOldTestTasks,
   login,
   waitForApi,
   type E2EUser,
@@ -29,6 +30,9 @@ export default async function globalSetup() {
   } catch {
     // Sem arquivo ou credenciais que não valem mais: cria um usuário novo abaixo.
   }
+  // Usuário reaproveitado: tira as tarefas que execuções anteriores deixaram (fora do try: um erro aqui
+  // deve aparecer, e não virar "cria outro usuário").
+  if (user) await deleteOldTestTasks(user)
   if (!user) {
     user = await createUserWithSampleData()
     await mkdir('e2e/.auth', { recursive: true })

@@ -102,6 +102,21 @@ export async function createUserWithSampleData(): Promise<E2EUser> {
   return user
 }
 
+/**
+ * Apaga as tarefas que os testes criaram em execuções anteriores (títulos "Estudar Playwright ..."),
+ * mantendo os dados de exemplo. Como o usuário é reaproveitado, sem isso a lista passa de 20 tarefas e a
+ * recém-criada cai na 2ª página, onde o fluxo principal não a encontra.
+ */
+export async function deleteOldTestTasks(user: E2EUser): Promise<void> {
+  const token = await login(user)
+  const page = await call<{ content: { id: number; title: string }[] }>('/tasks?size=100', {
+    token,
+  })
+  for (const task of page.content.filter((item) => item.title.startsWith('Estudar Playwright'))) {
+    await call(`/tasks/${task.id}`, { method: 'DELETE', token })
+  }
+}
+
 let cachedToken: string | null = null
 
 interface TaskPage {
@@ -114,8 +129,17 @@ export async function pauseRunningTimers(user: E2EUser): Promise<void> {
   // Token guardado entre os testes (vale 60 min): a API limita os logins a 20 por minuto por IP, e os
   // próprios testes já entram pela tela. Um login por cada limpeza estouraria o limite.
   cachedToken ??= await login(user)
-  const token = cachedToken
-  const page = await call<TaskPage>('/tasks?status=IN_PROGRESS&size=100', { token })
+  let token = cachedToken
+  let page: TaskPage
+  try {
+    page = await call<TaskPage>('/tasks?status=IN_PROGRESS&size=100', { token })
+  } catch (error) {
+    // Trocar a senha derruba os tokens emitidos antes (teste "Alterar senha"): o guardado deixa de
+    // valer mesmo com a senha original de volta. Entra de novo uma vez e repete.
+    if (!(error instanceof Error && error.message.includes('→ 401'))) throw error
+    token = cachedToken = await login(user)
+    page = await call<TaskPage>('/tasks?status=IN_PROGRESS&size=100', { token })
+  }
   for (const task of page.content.filter((item) => item.timerState === 'RUNNING')) {
     await call(`/tasks/${task.id}/pause`, { method: 'POST', token })
   }

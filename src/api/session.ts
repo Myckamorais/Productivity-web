@@ -51,6 +51,8 @@ function readStoredSession(): Session | null {
 function createSessionStore() {
   let snapshot: SessionSnapshot = { session: null, endReason: null }
   let expiryTimer: number | undefined
+  // Troca de token em andamento (ver rotate): os 401 esperam por ela antes de decidir.
+  let rotation: Promise<void> | null = null
   const listeners = new Set<Listener>()
 
   const emit = (next: SessionSnapshot) => {
@@ -86,10 +88,56 @@ function createSessionStore() {
       emit({ session, endReason: null })
     },
 
+    /**
+     * Troca o token sem encerrar a sessão (ex.: "Alterar senha" devolve um token novo e o antigo deixa
+     * de valer na hora). `request` faz a chamada e chama start() com o token novo; enquanto ela não
+     * termina, um 401 de outra chamada (feita com o token antigo) espera em waitForRotation() e repete
+     * com o token novo, em vez de derrubar a sessão. O retorno é o mesmo da `request`.
+     */
+    async rotate<T>(request: () => Promise<T>): Promise<T> {
+      const running = request()
+      // A espera dos 401 não pode falhar junto: se a troca der erro, eles seguem o caminho normal.
+      const settled = running.then(
+        () => undefined,
+        () => undefined,
+      )
+      rotation = settled
+      try {
+        return await running
+      } finally {
+        if (rotation === settled) rotation = null
+      }
+    },
+
+    /** Resolve quando não houver troca de token em andamento (ver rotate). */
+    waitForRotation: (): Promise<void> => rotation ?? Promise.resolve(),
+
+    /**
+     * Token mais novo que o `usedToken` de uma chamada que levou 401, se existir: o desta aba (trocado
+     * por rotate) ou o guardado no navegador por OUTRA aba que trocou a senha ou entrou de novo. Neste
+     * segundo caso, esta aba passa a usá-lo. null = não há token melhor: a sessão acabou mesmo.
+     */
+    adoptNewerToken(usedToken: string): string | null {
+      const current = snapshot.session
+      if (current && current.accessToken !== usedToken) return current.accessToken
+      const stored = readStoredSession()
+      if (stored && stored.accessToken !== usedToken && stored.expiresAt > Date.now()) {
+        scheduleExpiry(stored)
+        emit({ session: stored, endReason: null })
+        return stored.accessToken
+      }
+      return null
+    },
+
     /** Encerra a sessão (sair, token vencido ou 401 da API). */
     end(reason: SessionEndReason): void {
       window.clearTimeout(expiryTimer)
-      storage.remove(SESSION_STORAGE_KEY)
+      // Ao expirar, só apaga o token guardado se for o desta aba: outra aba pode ter acabado de guardar
+      // um token novo (trocou a senha ou entrou de novo) e não deve ser derrubada junto. Sair apaga sempre.
+      const stored = readStoredSession()
+      if (reason === 'logout' || !stored || stored.accessToken === snapshot.session?.accessToken) {
+        storage.remove(SESSION_STORAGE_KEY)
+      }
       // Sem sessão ativa não há o que "expirar" de novo (ex.: vários 401 seguidos).
       if (!snapshot.session && snapshot.endReason) return
       emit({ session: null, endReason: reason })
